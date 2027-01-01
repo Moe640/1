@@ -46,7 +46,7 @@ export function App() {
   const aussehen = useZustand().einstellungen.aussehen;
   useEffect(() => {
     document.documentElement.dataset.aussehen = aussehen;
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', aussehen === 'glas' ? '#0A3A7C' : '#0B1017');
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', { glas: '#FFF3E8', blau: '#0A3A7C', nacht: '#0B1017' }[aussehen]);
   }, [aussehen]);
   const pfad = route.join('/');
   useEffect(() => setOffen(null), [pfad]); // Seitenwechsel schließt offene Fenster

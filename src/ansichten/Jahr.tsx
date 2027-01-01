@@ -1,10 +1,9 @@
 import { aendern, useZustand } from '../lib/speicher';
 import * as r from '../lib/rechnen';
-import { alsDatum, jahresStand, quartal } from '../lib/datum';
+import { jahresStand, quartal } from '../lib/datum';
 import { ZIEL_STATUS, type Iso, type Ziel } from '../lib/typen';
 import { Auswahl, Feld, Haken, Karte, Leer, Loeschen, Neu } from '../teile/ui';
-
-const MONATE = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+import { JahresRad } from '../teile/Grafik';
 
 /** Ein Ziel als Berg: die Fahne steht oben, der Punkt wandert mit den Meilensteinen hoch. */
 function Berg({ prozent, titel, stufen }: { prozent: number | null; titel: string; stufen: number }) {
@@ -17,20 +16,20 @@ function Berg({ prozent, titel, stufen }: { prozent: number | null; titel: strin
   const [x, y] = punkt((prozent ?? 0) / 100);
   return (
     <svg className="berg" viewBox="0 0 320 130" role="img" aria-label={`${titel}: ${prozent === null ? 'noch keine Meilensteine' : `${prozent} Prozent des Wegs`}`}>
-      <path d="M150 130l70-74 26 22 22-16 52 68z" fill="#172430" />
-      <path d="M0 130l14-14 56-24 38-8 42-40 32-24 24 34 30 20 44 56z" fill="#22323F" />
-      <path d="M182 20l-20 15 8 5 9-4 8 8 9-4z" fill="#F3EEE6" opacity=".85" />
-      <polyline points={weg.map((p) => p.join(',')).join(' ')} fill="none" stroke="#F3EEE6" strokeOpacity=".35" strokeWidth="2" strokeDasharray="2 5" strokeLinecap="round" />
-      {Array.from({ length: stufen }, (_, i) => { const [a, b] = punkt((i + 1) / stufen); return <circle key={i} cx={a} cy={b} r="3" fill={(prozent ?? 0) >= Math.round(((i + 1) / stufen) * 100) ? '#E8833A' : '#3A4D5D'} />; })}
-      <path d="M182 20V4l15 5-15 5" fill="#E8833A" stroke="#F3EEE6" strokeWidth="1.5" />
-      <circle cx={x} cy={y} r="6.5" fill="#E8833A" stroke="#0B1017" strokeWidth="2.5" className="kletterer" />
+      <path d="M150 130l70-74 26 22 22-16 52 68z" className="haus1" />
+      <path d="M0 130l14-14 56-24 38-8 42-40 32-24 24 34 30 20 44 56z" className="haus3" />
+      <path d="M182 20l-20 15 8 5 9-4 8 8 9-4z" className="schnee" />
+      <polyline points={weg.map((p) => p.join(',')).join(' ')} fill="none" className="pfad" strokeWidth="2" strokeDasharray="2 5" strokeLinecap="round" />
+      {Array.from({ length: stufen }, (_, i) => { const [a, b] = punkt((i + 1) / stufen); return <circle key={i} cx={a} cy={b} r="3" className={(prozent ?? 0) >= Math.round(((i + 1) / stufen) * 100) ? 'halt an' : 'halt'} />; })}
+      <path d="M182 20V4l15 5-15 5" className="fahne" strokeWidth="1.5" />
+      <circle cx={x} cy={y} r="6.5" strokeWidth="2.5" className="kletterer" />
     </svg>
   );
 }
 
 export function Jahr({ heute }: { heute: Iso }) {
   const z = useZustand();
-  const s = jahresStand(heute), q = quartal(heute), monat = alsDatum(heute).getMonth();
+  const s = jahresStand(heute), q = quartal(heute);
   const ziele = z.ziele.filter((x) => x.jahr === s.jahr);
   const alte = z.ziele.filter((x) => x.jahr < s.jahr && (x.status === 'offen' || x.status === 'laeuft'));
   const setze = (id: string, f: (x: Ziel) => void) => aendern((y) => { const x = y.ziele.find((v) => v.id === id); if (x) f(x); });
@@ -38,12 +37,7 @@ export function Jahr({ heute }: { heute: Iso }) {
     <div className="seite">
       <header className="seiten-kopf"><h1>Mein {s.jahr}</h1></header>
       <section className="karte breit jahr-kopf">
-        <p><strong>{s.rest}</strong> {s.rest === 1 ? 'Tag' : 'Tage'} übrig, heute ist Tag {s.nummer} von {s.gesamt}</p>
-        <div className="monate" role="img" aria-label={`${s.prozent} Prozent des Jahres sind vorbei`}>{MONATE.map((m, i) => {
-          const tage = new Date(s.jahr, i + 1, 0).getDate();
-          const f = i < monat ? 100 : i > monat ? 0 : ((alsDatum(heute).getDate() - 1) / tage) * 100;
-          return <div key={m} className={i === monat ? 'jetzt' : ''}><span><i style={{ width: `${f}%` }} /></span><small>{m}</small></div>;
-        })}</div>
+        <JahresRad heute={heute} />
       </section>
 
       {alte.length > 0 && <Karte titel="Noch offen aus früheren Jahren" art="breit"><ul className="liste">{alte.map((a) => <li key={a.id} className="zeile"><span className="wachs">{a.titel} <small>({a.jahr})</small></span><button className="knopf klein" onClick={() => setze(a.id, (x) => { x.jahr = s.jahr; })}>Mitnehmen</button><button className="knopf klein" onClick={() => setze(a.id, (x) => { x.status = 'losgelassen'; })}>Loslassen</button></li>)}</ul></Karte>}

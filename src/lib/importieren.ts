@@ -1,7 +1,7 @@
 import { saubererKlang } from '../klang/werte';
 import { alsDatum, alsIso } from './datum';
 import { neueId, norm } from './rechnen';
-import { KATEGORIEN, leer, TERMIN_ART, WANN, type Artikel, type Idee, type Projekt, type Termin, type Zustand } from './typen';
+import { KATEGORIEN, leer, MUSKEL, TERMIN_ART, WANN, type Artikel, type Idee, type Muskel, type Projekt, type Termin, type Zustand } from './typen';
 
 const istObjekt = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 
@@ -26,16 +26,17 @@ export const pruefeZustand = (roh: unknown): Zustand => {
   z.termine = z.termine.map(saubererTermin).filter((t) => t !== null);
   z.rhythmus = Object.fromEntries(Object.entries(z.rhythmus).filter(([k, v]) => /^[1-7]$/.test(k) && typeof v === 'string'));
   z.monate = Object.fromEntries(Object.entries(z.monate).filter(([k, v]) => /^\d{4}-(0[1-9]|1[0-2])$/.test(k) && istObjekt(v)));
-  z.trainings = z.trainings.map((t) => ({ id: t.id, name: String(t.name ?? 'Training'), tage: liste(t.tage).filter((n): n is number => Number(n) >= 1 && Number(n) <= 7), uebungen: liste(t.uebungen).filter(istObjekt).map((u) => ({ id: String(u.id), name: String(u.name ?? ''), umfang: String(u.umfang ?? '') })) }));
+  z.trainings = z.trainings.map((t) => ({ id: t.id, name: String(t.name ?? 'Training'), tage: liste(t.tage).filter((n): n is number => Number(n) >= 1 && Number(n) <= 7), uebungen: liste(t.uebungen).filter(istObjekt).map((u) => ({ id: String(u.id), name: String(u.name ?? ''), umfang: String(u.umfang ?? ''), ...(muskeln(u.muskeln).length && { muskeln: muskeln(u.muskeln) }) })) }));
   z.mittel = z.mittel.map((m) => ({ id: m.id, name: String(m.name ?? ''), menge: String(m.menge ?? ''), wann: Object.hasOwn(WANN, String(m.wann)) ? m.wann : 'morgens' }));
   z.rezepte = z.rezepte.map((r) => ({ id: r.id, name: String(r.name ?? 'Rezept'), portionen: Number(r.portionen) || 1, minuten: Number(r.minuten) || null, zutaten: String(r.zutaten ?? ''), schritte: String(r.schritte ?? '') }));
-  z.einstellungen.aussehen = z.einstellungen.aussehen === 'nacht' ? 'nacht' : 'glas';
+  z.einstellungen.aussehen = (['blau', 'nacht'] as const).find((a) => a === z.einstellungen.aussehen) ?? 'glas';
   z.einstellungen.wohnungUrl = sichereUrl(z.einstellungen.wohnungUrl);
   z.klaenge = z.klaenge.map(saubererKlang);
   if (z.ausgabe) z.ausgabe = { stand: z.ausgabe.stand ?? null, artikel: saubereArtikel(z.ausgabe.artikel) };
   return z;
 };
 
+const muskeln = (x: unknown): Muskel[] => liste(x).filter((m): m is Muskel => typeof m === 'string' && Object.hasOwn(MUSKEL, m));
 const liste = (x: unknown): unknown[] => (Array.isArray(x) ? x : []);
 const istTag = (x: unknown): x is string => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x) && alsIso(alsDatum(x)) === x;
 /** Ohne gültiges Datum kann der Kalender nichts anzeigen, so ein Eintrag fällt weg. */

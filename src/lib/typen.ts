@@ -103,7 +103,13 @@ export interface Termin {
   zeit: string; // "20:00", leer = ganztägig
   art: TerminArt; jaehrlich: boolean; notiz: string;
 }
-export interface Uebung { id: string; name: string; umfang: string } // umfang: "3 × 8 bis 12"
+/** Muskelgruppen, wie sie am Körperbild angetippt werden. */
+export const MUSKEL = {
+  nacken: 'Nacken', schulter: 'Schultern', brust: 'Brust', ruecken: 'Oberer Rücken', bizeps: 'Bizeps', trizeps: 'Trizeps', unterarm: 'Unterarme', bauch: 'Bauch', seite: 'Seitlicher Bauch',
+  kreuz: 'Unterer Rücken', po: 'Po', vorderseite: 'Oberschenkel vorn', rueckseite: 'Oberschenkel hinten', innen: 'Oberschenkel innen', waden: 'Waden',
+} as const;
+export type Muskel = keyof typeof MUSKEL;
+export interface Uebung { id: string; name: string; umfang: string; muskeln?: Muskel[] } // umfang: "3 × 8 bis 12"
 export interface Training { id: string; name: string; tage: number[]; uebungen: Uebung[] }
 export type Wann = 'morgens' | 'mittags' | 'abends' | 'training';
 export const WANN: Record<Wann, string> = { morgens: 'Morgens', mittags: 'Mittags', abends: 'Abends', training: 'Beim Training' };
@@ -154,7 +160,7 @@ export interface Einstellungen {
   fokusProjekt: string | null;
   letzteSicherung: Iso | null;
   eiweissZiel: number; // Gramm am Tag, 0 = kein Ziel
-  aussehen: 'glas' | 'nacht';
+  aussehen: 'glas' | 'blau' | 'nacht';
   wohnungUrl: string; // Adresse der Haussteuerung, leer = noch keine
 }
 
