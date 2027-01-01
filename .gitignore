@@ -1,0 +1,7 @@
+node_modules/
+dist/
+# Private Daten gehören nie in dieses öffentliche Repo
+privat/
+*.privat.json
+lifeos-sicherung-*.json
+public/zeitung.json

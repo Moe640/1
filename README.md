@@ -1,2 +1,48 @@
-# 1
-interaktive Webseiten erstellen
+# Life OS
+
+Ein persönliches Dashboard auf Deutsch: Tagesziele, Projekte, Woche, Gewohnheiten, Jahresziele, Ideen und eine Technik-Zeitung. Ohne Konto, ohne Tracker, ohne Installation.
+
+## Starten
+
+- **Am PC:** `index.html` per Doppelklick öffnen. Admin-Rechte sind nicht nötig. Die Datei am gleichen Ort lassen, sonst findet der Browser deine Daten nicht wieder.
+- **Am Handy:** die Web-Fassung unter <https://moe640.github.io/1/> in Chrome öffnen und im Menü „Zum Startbildschirm hinzufügen“ wählen. Sie startet danach auch ohne Internet.
+
+Die Web-Fassung wird bei jeder Änderung auf `main` und einmal täglich neu gebaut. Dafür muss in den Einstellungen des Repos unter **Pages** als Quelle **GitHub Actions** gewählt sein.
+
+## Bedienen
+
+| Taste | Wirkung |
+|---|---|
+| `N` | Neue Idee |
+| `T` | Neue Aufgabe |
+| `/` | Suchen |
+| `F` | Fokus mit 25-Minuten-Timer |
+| `Esc` | Fenster schließen |
+
+Texte änderst du, indem du sie anklickst. Gespeichert wird sofort.
+
+## Sichern und umziehen
+
+Unter **Einstellungen → Sicherung** lädst du alles als JSON-Datei herunter und liest sie auf einem anderen Gerät wieder ein. Einlesen ersetzt, was dort liegt. Lade Sicherungen nicht in dieses öffentliche Repo hoch.
+
+## Bekannte Grenzen
+
+- PC und Handy gleichen sich nicht automatisch ab. Der Weg ist die Sicherungsdatei.
+- Wer die Browserdaten löscht, löscht auch das Dashboard. Nach 14 Tagen ohne Sicherung erinnert es daran.
+- Hinweise erscheinen nur im geöffneten Dashboard.
+- Die automatische Zeitung nutzt frei lesbare Quellen: Hackaday, BerryBase, Heise, Kickstarter, GitHub und Hugging Face. Artikel bleiben in der Originalsprache. MakerWorld, Printables und Indiegogo sperren automatische Abrufe.
+- GitHub hält tägliche Abläufe in öffentlichen Repos nach 60 Tagen ohne Änderung an. Unter **Actions** lassen sie sich wieder einschalten.
+- Der Synthesizer ist noch nicht gebaut und im Menü als „später“ markiert.
+
+## Entwickeln
+
+```sh
+npm ci
+npm run dev           # Vorschau
+npm test              # Rechenlogik
+npm run build         # baut dist/index.html
+npm run test:browser  # bedient die fertige Datei im Browser, braucht Playwright
+npm run zeitung       # holt die Quellen nach public/zeitung.json
+```
+
+Rechenregeln stehen in `src/lib/rechnen.ts`, das Datenmodell in `src/lib/typen.ts`, die Gestaltungsentscheidungen in `docs/konzept.md`. Schriften: Barlow und Silkscreen (SIL Open Font License), Symbole: Lucide (ISC). Alle Zeichnungen sind selbst gemacht.
