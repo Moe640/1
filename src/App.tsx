@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CalendarDays, Hammer, Home, Lightbulb, Menu, Mountain, Newspaper, Piano, Plus, Repeat, Search, Settings } from 'lucide-react';
+import { CalendarDays, CalendarRange, Hammer, Home, Lightbulb, Menu, Mountain, Newspaper, Piano, Plus, Repeat, Search, Settings } from 'lucide-react';
 import { useHeute, useRoute } from './lib/haken';
-import { fehlerWeg, lesen, useFehler } from './lib/speicher';
+import { fehlerWeg, lesen, useFehler, useZustand } from './lib/speicher';
 import { fokusProjekt } from './lib/rechnen';
 import { timerTasten, uhr, useTimer, useTimerWaechter } from './lib/timer';
 import { alsDatum } from './lib/datum';
@@ -13,6 +13,7 @@ import { Heute } from './ansichten/Heute';
 import { Werkstatt } from './ansichten/Werkstatt';
 import { ProjektSeite } from './ansichten/Projekt';
 import { WocheSeite } from './ansichten/Woche';
+import { Planer } from './ansichten/Planer';
 import { Leben } from './ansichten/Leben';
 import { Jahr } from './ansichten/Jahr';
 import { Ideen } from './ansichten/Ideen';
@@ -42,12 +43,17 @@ export function App() {
     window.addEventListener('keydown', taste);
     return () => window.removeEventListener('keydown', taste);
   }, []);
+  const aussehen = useZustand().einstellungen.aussehen;
+  useEffect(() => {
+    document.documentElement.dataset.aussehen = aussehen;
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', aussehen === 'glas' ? '#0A3A7C' : '#0B1017');
+  }, [aussehen]);
   const pfad = route.join('/');
   useEffect(() => setOffen(null), [pfad]); // Seitenwechsel schließt offene Fenster
 
   const jahr = alsDatum(heute).getFullYear();
   const punkte = [
-    ['heute', 'Heute', Home], ['werkstatt', 'Werkstatt', Hammer], ['woche', 'Woche', CalendarDays], ['leben', 'Leben', Repeat],
+    ['heute', 'Heute', Home], ['werkstatt', 'Werkstatt', Hammer], ['planer', 'Planer', CalendarRange], ['woche', 'Woche', CalendarDays], ['leben', 'Leben', Repeat],
     ['jahr', `Mein ${jahr}`, Mountain], ['ideen', 'Ideen', Lightbulb], ['zeitung', 'Zeitung', Newspaper], ['synth', 'Synth', Piano], ['einstellungen', 'Einstellungen', Settings],
   ] as const;
   const hier = route[0] === 'projekt' ? 'werkstatt' : route[0];
@@ -62,8 +68,9 @@ export function App() {
     switch (route[0]) {
       case 'werkstatt': return <Werkstatt reiter={route[1]} oeffne={setOffen} />;
       case 'projekt': return <ProjektSeite key={route[1]} id={route[1]} heute={heute} fokus={fokusStart} />;
+      case 'planer': return <Planer heute={heute} wahl={route[1]} />;
       case 'woche': return <WocheSeite heute={heute} />;
-      case 'leben': return <Leben heute={heute} />;
+      case 'leben': return <Leben heute={heute} reiter={route[1]} />;
       case 'jahr': return <Jahr heute={heute} />;
       case 'ideen': return <Ideen heute={heute} />;
       case 'zeitung': return <Zeitung heute={heute} />;
@@ -92,11 +99,11 @@ export function App() {
       <nav className="unten" aria-label="Schnellzugriff">
         {punkt(punkte[0])}{punkt(punkte[1])}
         <button className="plus" onClick={() => setOffen('idee')} aria-label="Neu eintragen"><Plus size={28} /></button>
-        {punkt(punkte[6])}
-        <button onClick={() => setOffen('mehr')} className={['heute', 'werkstatt', 'zeitung'].includes(hier) ? '' : 'hier'}><Menu size={21} aria-hidden="true" /><span>Mehr</span></button>
+        {punkt(punkte[2])}
+        <button onClick={() => setOffen('mehr')} className={['heute', 'werkstatt', 'planer'].includes(hier) ? '' : 'hier'}><Menu size={21} aria-hidden="true" /><span>Mehr</span></button>
       </nav>
       {offen === 'mehr' && <Fenster titel="Mehr" zu={() => setOffen(null)} art="mehr">
-        <div className="mehr-liste"><button onClick={() => setOffen('suche')}><Search size={21} aria-hidden="true" /><span>Suchen</span></button>{[2, 3, 4, 5, 7, 8].map((i) => punkt(punkte[i]))}</div>
+        <div className="mehr-liste"><button onClick={() => setOffen('suche')}><Search size={21} aria-hidden="true" /><span>Suchen</span></button>{[3, 4, 5, 6, 7, 8, 9].map((i) => punkt(punkte[i]))}</div>
       </Fenster>}
       {offen === 'suche' && <Suche zu={() => setOffen(null)} />}
       {offen === 'fokus' && <Fokus heute={heute} zu={() => setOffen(null)} />}

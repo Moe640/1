@@ -1,6 +1,6 @@
 # Life OS
 
-Ein persönliches Dashboard auf Deutsch: Tagesziele, Projekte, Woche, Gewohnheiten, Jahresziele, Ideen, eine Technik-Zeitung und ein Synthesizer. Ohne Konto, ohne Tracker, ohne Installation.
+Ein persönliches Dashboard auf Deutsch: Tagesziele, Projekte, Jahresplaner, Training, Essen, Gewohnheiten, Jahresziele, Ideen, eine Technik-Zeitung und ein Synthesizer. Ohne Konto, ohne Tracker, ohne Installation.
 
 ## Starten
 
@@ -23,6 +23,16 @@ Auf der Synth-Seite sind Buchstaben Klaviertasten: `A` bis `Ä` und die Reihe da
 
 Texte änderst du, indem du sie anklickst. Gespeichert wird sofort.
 
+### Planer und Alltag
+
+| Wo | Was |
+|---|---|
+| Heute | Das Feld „Wie läuft dein Tag?“ versteht zum Beispiel `2 Gläser Wasser, 30 g Eiweiß, Freitag 14 Uhr Zahnarzt, Milch kaufen`. Was es erkannt hat, steht schon beim Tippen darunter. |
+| Planer | Kalender mit Terminen, Geburtstagen, Fristen, Feiertagen in NRW und Brückentagen. Dazu ein Schwerpunkt je Monat und ein Wochenrhythmus. |
+| Leben | Training mit Gewichten, Vitamine zum Abhaken, Essensplan im Wechsel von zwei Wochen mit Rezepten, Einkaufsliste daraus und ein Knopf zur Haussteuerung. |
+
+Unter **Einstellungen → Aussehen** wechselst du zwischen „Blaues Glas“ und „Nacht und Orange“.
+
 ## Sichern und umziehen
 
 Unter **Einstellungen → Sicherung** lädst du alles als JSON-Datei herunter und liest sie auf einem anderen Gerät wieder ein. Einlesen ersetzt, was dort liegt. Lade Sicherungen nicht in dieses öffentliche Repo hoch.
@@ -31,7 +41,8 @@ Unter **Einstellungen → Sicherung** lädst du alles als JSON-Datei herunter un
 
 - PC und Handy gleichen sich nicht automatisch ab. Der Weg ist die Sicherungsdatei.
 - Wer die Browserdaten löscht, löscht auch das Dashboard. Nach 14 Tagen ohne Sicherung erinnert es daran.
-- Hinweise erscheinen nur im geöffneten Dashboard.
+- Hinweise und Termine erinnern nur im geöffneten Dashboard. Mit Google Kalender gleicht es sich nicht ab.
+- Der Knopf zur Haussteuerung öffnet nur deren Adresse. Schalten kann das Dashboard selbst nichts.
 - Die automatische Zeitung nutzt frei lesbare Quellen: Hackaday, BerryBase, Heise, Kickstarter, GitHub und Hugging Face. Fremdsprachige Artikel übersetzt der tägliche GitHub-Lauf vorab mit dem freien Modell TranslateGemma, ohne Schlüssel und ohne Kosten. Was sich nicht übersetzen lässt, erscheint nicht. MakerWorld, Printables und Indiegogo sperren automatische Abrufe.
 - GitHub hält tägliche Abläufe in öffentlichen Repos nach 60 Tagen ohne Änderung an. Unter **Actions** lassen sie sich wieder einschalten.
 - Der Synthesizer verstummt, sobald du seine Seite verlässt. Eigene Klänge stecken mit in der Sicherung, aufnehmen kann er nicht.
