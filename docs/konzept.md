@@ -14,4 +14,4 @@
 
 **Gestaltung:** Nachtblau `#0B1017`, warmes Weiß `#F3EEE6`, Orange `#E8833A` für Fortschritt und Aktionen, Wasserblau `#5FB4CC` für Wasser und Hinweise. Schriften Barlow und Barlow Condensed, Silkscreen nur in der Zeitung. Das Erkennungszeichen ist die Düsseldorfer Skyline, deren Turmlichter die Uhrzeit zeigen.
 
-**Später:** Synthesizer mit zwei Klangmaschinen, 16-Schritt-Sequencer und Tastatur. Seine Seite ist schon da und als „später“ markiert.
+**Synthesizer:** Zwei Klangmaschinen (Glas: vier Schwinger, die sich gegenseitig verbiegen. Samt: Sägezahn, Puls und Filter), 8 Stimmen, 35 Regler, 16 Schritte, Arpeggio, Akkorde, 12 mitgelieferte und beliebig viele eigene Klänge. Er darf als einzige Seite wie ein Gerät aussehen. Alles wird im Browser berechnet, es gibt keine Tondateien.

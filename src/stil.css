@@ -1,3 +1,4 @@
+@import './klang/synth.css';
 /* Schriften: Barlow und Silkscreen, beide unter der freien SIL Open Font License, mit eingebettet. */
 @font-face { font-family: Barlow; font-weight: 400; font-display: swap; src: url('@fontsource/barlow/files/barlow-latin-400-normal.woff2') format('woff2'); }
 @font-face { font-family: Barlow; font-weight: 600; font-display: swap; src: url('@fontsource/barlow/files/barlow-latin-600-normal.woff2') format('woff2'); }
@@ -38,7 +39,6 @@ main:focus { outline: none; }
 .leiste a:hover, .mehr-liste > *:hover { color: var(--papier); background: rgb(243 238 230 / .05); }
 .leiste a.hier, .mehr-liste .hier { color: var(--papier); background: var(--blech-hell); }
 .leiste a.hier svg, .unten .hier svg { color: var(--orange); }
-.leiste em, .mehr-liste em { margin-left: auto; font: 400 14px Barlow; color: var(--grau); }
 .unten { display: none; }
 main { padding: 26px clamp(18px, 3vw, 44px) 80px; }
 .seite { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
@@ -307,7 +307,6 @@ tr.jetzt > th { box-shadow: inset 3px 0 var(--orange); padding-left: 12px; }
 .aufhaenger { margin-top: 10px; padding-left: 12px; border-left: 3px solid var(--orange); } .aufhaenger b { display: block; font-size: 14.5px; color: var(--grau); }
 .mix { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; } .mix small { display: block; }
 .kaestchen { display: flex; gap: 5px; margin: 7px 0; } .kaestchen i { width: 24px; height: 24px; border: 2px solid #4b5c69; } .kaestchen i.an { background: var(--orange); border-color: var(--orange); }
-.synth-plan .werte { margin: 18px 0; }
 
 /* ---------- Fenster ---------- */
 dialog.fenster { border: 1px solid var(--linie-stark); border-radius: 20px; background: #121b25; color: inherit; padding: 0; width: min(600px, calc(100vw - 24px)); max-height: min(88dvh, 860px); }

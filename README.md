@@ -1,6 +1,6 @@
 # Life OS
 
-Ein persönliches Dashboard auf Deutsch: Tagesziele, Projekte, Woche, Gewohnheiten, Jahresziele, Ideen und eine Technik-Zeitung. Ohne Konto, ohne Tracker, ohne Installation.
+Ein persönliches Dashboard auf Deutsch: Tagesziele, Projekte, Woche, Gewohnheiten, Jahresziele, Ideen, eine Technik-Zeitung und ein Synthesizer. Ohne Konto, ohne Tracker, ohne Installation.
 
 ## Starten
 
@@ -19,6 +19,8 @@ Die Web-Fassung wird bei jeder Änderung auf `main` und einmal täglich neu geba
 | `F` | Fokus mit 25-Minuten-Timer |
 | `Esc` | Fenster schließen |
 
+Auf der Synth-Seite sind Buchstaben Klaviertasten: `A` bis `Ä` und die Reihe darüber spielen, `Y` und `X` wechseln die Oktave, die Leertaste startet und stoppt. `F` und `T` ruhen dort.
+
 Texte änderst du, indem du sie anklickst. Gespeichert wird sofort.
 
 ## Sichern und umziehen
@@ -32,7 +34,7 @@ Unter **Einstellungen → Sicherung** lädst du alles als JSON-Datei herunter un
 - Hinweise erscheinen nur im geöffneten Dashboard.
 - Die automatische Zeitung nutzt frei lesbare Quellen: Hackaday, BerryBase, Heise, Kickstarter, GitHub und Hugging Face. Artikel bleiben in der Originalsprache. MakerWorld, Printables und Indiegogo sperren automatische Abrufe.
 - GitHub hält tägliche Abläufe in öffentlichen Repos nach 60 Tagen ohne Änderung an. Unter **Actions** lassen sie sich wieder einschalten.
-- Der Synthesizer ist noch nicht gebaut und im Menü als „später“ markiert.
+- Der Synthesizer verstummt, sobald du seine Seite verlässt. Eigene Klänge stecken mit in der Sicherung, aufnehmen kann er nicht.
 
 ## Entwickeln
 
@@ -42,7 +44,8 @@ npm run dev           # Vorschau
 npm test              # Rechenlogik
 npm run build         # baut dist/index.html
 npm run test:browser  # bedient die fertige Datei im Browser, braucht Playwright
+npm run test:klang    # misst Tonhöhe, Pegel und jeden Regler des Synthesizers, braucht Playwright
 npm run zeitung       # holt die Quellen nach public/zeitung.json
 ```
 
-Rechenregeln stehen in `src/lib/rechnen.ts`, das Datenmodell in `src/lib/typen.ts`, die Gestaltungsentscheidungen in `docs/konzept.md`. Schriften: Barlow und Silkscreen (SIL Open Font License), Symbole: Lucide (ISC). Alle Zeichnungen sind selbst gemacht.
+Rechenregeln stehen in `src/lib/rechnen.ts`, das Datenmodell in `src/lib/typen.ts`, der Synthesizer in `src/klang`, die Gestaltungsentscheidungen in `docs/konzept.md`. Schriften: Barlow und Silkscreen (SIL Open Font License), Symbole: Lucide (ISC). Alle Zeichnungen sind selbst gemacht.

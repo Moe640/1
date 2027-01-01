@@ -1,3 +1,4 @@
+import { saubererKlang } from '../klang/werte';
 import { neueId, norm } from './rechnen';
 import { KATEGORIEN, leer, type Artikel, type Idee, type Projekt, type Zustand } from './typen';
 
@@ -21,6 +22,7 @@ export const pruefeZustand = (roh: unknown): Zustand => {
   // Fehlende Felder je Eintrag ergänzen, damit auch von Hand gekürzte Dateien laufen.
   z.projekte = z.projekte.map((p) => ({ ...neuesProjekt(String(p.titel ?? 'Ohne Namen')), ...p }));
   z.ideen = z.ideen.map((i) => ({ ...neueIdee(String(i.titel ?? 'Ohne Namen')), ...i }));
+  z.klaenge = z.klaenge.map(saubererKlang);
   if (z.ausgabe) z.ausgabe = { stand: z.ausgabe.stand ?? null, artikel: saubereArtikel(z.ausgabe.artikel) };
   return z;
 };

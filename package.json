@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
     "test:browser": "node tests/browser.mjs",
+    "test:klang": "node tests/klang.mjs",
     "zeitung": "node scripts/zeitung.mjs"
   },
   "dependencies": {
