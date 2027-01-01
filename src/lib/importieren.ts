@@ -51,7 +51,7 @@ const txt = (x: unknown): string => (typeof x === 'string' && x.trim().toLowerCa
 const rateKategorie = (s: string): string => {
   const t = s.toLowerCase();
   const regeln: [RegExp, (typeof KATEGORIEN)[number]][] = [
-    [/robot|moebot|drohne/, 'Robotik'], [/smart.?home|home assistant|hue|sprachsteuerung/, 'Smart Home'],
+    [/robot|bot\b|drohne/, 'Robotik'], [/smart.?home|home assistant|hue|sprachsteuerung/, 'Smart Home'],
     [/3d-druck|3d-gedruckt|stl|filament/, '3D-Druck'], [/app|software|dashboard|claude|prompt|ki-/, 'Software'],
     [/geschäft|verkauf|dienstleistung|service/, 'Geschäftsidee'], [/werkzeug|werkstatt/, 'Werkzeug'], [/kunst|skulptur|büste|design/, 'Kunst'],
   ];
