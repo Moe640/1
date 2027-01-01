@@ -29,9 +29,11 @@ Texte änderst du, indem du sie anklickst. Gespeichert wird sofort.
 |---|---|
 | Heute | Das Feld „Wie läuft dein Tag?“ versteht zum Beispiel `2 Gläser Wasser, 30 g Eiweiß, Freitag 14 Uhr Zahnarzt, Milch kaufen`. Was es erkannt hat, steht schon beim Tippen darunter. |
 | Planer | Kalender mit Terminen, Geburtstagen, Fristen, Feiertagen in NRW und Brückentagen. Dazu ein Schwerpunkt je Monat und ein Wochenrhythmus. |
-| Leben | Training mit Gewichten, Vitamine zum Abhaken, Essensplan im Wechsel von zwei Wochen mit Rezepten, Einkaufsliste daraus und ein Knopf zur Haussteuerung. |
+| Leben | Training am Körperbild zusammenstellen: Muskel antippen, Übung mit bewegter Figur wählen, Gewichte merken. Dazu Vitamine zum Abhaken, Essensplan im Wechsel von zwei Wochen mit Rezepten, Einkaufsliste daraus und ein Knopf zur Haussteuerung. |
 
-Unter **Einstellungen → Aussehen** wechselst du zwischen „Blaues Glas“ und „Nacht und Orange“.
+Unter **Einstellungen → Aussehen** wechselst du zwischen „Weißes Glas“ (Vorgabe, Weiß und Orange), „Blaues Glas“ und „Nacht und Orange“.
+
+Die Umrisse der Muskeln stammen aus [react-native-body-highlighter](https://github.com/HichamELBSI/react-native-body-highlighter) (MIT-Lizenz, Text in `src/teile/koerper-daten.ts`). Die Übungsfiguren sind selbst gezeichnet. Wer im Betriebssystem weniger Bewegung einstellt, sieht sie als Standbild.
 
 ## Sichern und umziehen
 

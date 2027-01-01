@@ -5,6 +5,7 @@ import * as r from '../lib/rechnen';
 import { DRUCK_STATUS, STATUS, STUFEN, TEIL_STATUS, type Druck, type DruckStatus, type Idee, type Projekt, type Teil, type TeilStatus } from '../lib/typen';
 import { dauerText } from '../lib/datum';
 import { Auswahl, Feld, Karte, Leer, Loeschen, Neu, Stufenbalken } from '../teile/ui';
+import { ProjektStapel } from '../teile/Grafik';
 import type { Overlay } from '../App';
 
 const FILTER = { alle: 'Alle', aktiv: 'Aktiv', pausiert: 'Pausiert', ideen: 'Ideen', teile: 'Wartet auf Teile', entscheidung: 'Wartet auf Entscheidung' } as const;
@@ -38,6 +39,7 @@ function Projekte() {
       <div className="chips" role="group" aria-label="Nach Status filtern">{(Object.keys(FILTER) as Filter[]).map((f) => <button key={f} className={filter === f ? 'an' : ''} aria-pressed={filter === f} onClick={() => setFilter(f)}>{FILTER[f]}<b>{zahl(f)}</b></button>)}</div>
       <Auswahl label="Bereich" wert={bereich} setze={setBereich} werte={[['', 'Alle Bereiche'], ...bereiche.map((b): [string, string] => [b, b])]} />
     </div>
+    {filter === 'alle' && ps.length > 0 && <Karte titel="Wo deine Projekte stehen" art="breit"><ProjektStapel projekte={ps} /></Karte>}
     {filter === 'alle' ? <>
       <Gruppe titel="Angepackt" dazu="Hier ist schon etwas gebaut, gedruckt oder programmiert." ps={g('angepackt')} />
       <Gruppe titel="Geplant" dazu="Plan oder Entwurf steht, gebaut ist noch nichts." ps={g('geplant')} />

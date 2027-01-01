@@ -10,6 +10,10 @@ export const letztesGewicht = (z: Zustand, uebung: string, vor: Iso): { kg: numb
   return tag ? { kg: z.tage[tag].uebungen![uebung]!, tag } : null;
 };
 
+/** Die letzten zwölf eingetragenen Gewichte, der Tag selbst zählt mit. */
+export const gewichtsVerlauf = (z: Zustand, uebung: string, bis: Iso): { kg: number; tag: Iso }[] =>
+  Object.keys(z.tage).filter((t) => t <= bis && typeof z.tage[t].uebungen?.[uebung] === 'number').sort().slice(-12).map((tag) => ({ tag, kg: z.tage[tag].uebungen![uebung]! }));
+
 /** Zwei Wochenpläne im Wechsel. Gezählt ab Montag, 4.1.2027, damit auch nach KW 53 nichts doppelt kommt. */
 export const planWoche = (tag: Iso): 'A' | 'B' => (Math.floor(abstand('2027-01-04', tag) / 7) % 2 === 0 ? 'A' : 'B');
 export const planPlatz = (tag: Iso, m: Mahlzeit) => `${planWoche(tag)}${wochentag(tag)}-${m}`;

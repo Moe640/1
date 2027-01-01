@@ -4,7 +4,8 @@ import { plusTage, tagKurz, tagMonat, wochenTage, wochentag } from '../lib/datum
 import type { Iso } from '../lib/typen';
 import { Feld, Haken, Karte, Leer, Loeschen, Neu, Regler } from '../teile/ui';
 import { aendereTag } from './Heute';
-import { EinkaufSeite, EssenSeite, TrainingSeite, VitamineSeite, WohnungSeite } from './Alltag';
+import { EinkaufSeite, EssenSeite, VitamineSeite, WohnungSeite } from './Alltag';
+import { TrainingSeite } from './Training';
 
 const VORSCHLAEGE = ['10 Minuten aufräumen', 'Handy weg ab 23 Uhr', 'Dehnen', 'Eine Seite lesen', 'Drucker abwischen'];
 

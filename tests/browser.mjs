@@ -76,8 +76,8 @@ const faelle = [
     const d = await daten(p); gleich(d.aufgaben[0].tag, '2027-01-05'); gleich(d.tage['2027-01-04'].verschoben, 1, 'alter Tag bleibt ehrlich'); gleich(d.tage['2027-01-04'].wasser, 1);
   }, { zeit: '2027-01-04T23:58:30' }],
   ['Jahreswechsel: 365 Tage, Jahr springt um, Ziel mitnehmen', async (p) => {
-    await zu(p, 'jahr'); wahr(await p.getByText('0 Tage übrig, heute ist Tag 365 von 365').isVisible(), 'letzter Tag'); await neu(p, 'Was soll 2027 klappen?', 'Beispielziel');
-    await p.clock.fastForward('10:00'); wahr(await p.getByRole('heading', { name: 'Mein 2028' }).isVisible(), '2028'); wahr(await p.getByText('365 Tage übrig, heute ist Tag 1 von 366').isVisible(), 'Schaltjahr'); await p.getByRole('button', { name: 'Mitnehmen' }).click(); gleich((await daten(p)).ziele[0].jahr, 2028);
+    await zu(p, 'jahr'); gleich(await p.locator('.jahresrad p').innerText().then((t) => t.replace(/\s+/g, ' ').trim()), '0 Tage übrig Heute ist Tag 365 von 365', 'letzter Tag'); await neu(p, 'Was soll 2027 klappen?', 'Beispielziel');
+    await p.clock.fastForward('10:00'); wahr(await p.getByRole('heading', { name: 'Mein 2028' }).isVisible(), '2028'); gleich(await p.locator('.jahresrad p').innerText().then((t) => t.replace(/\s+/g, ' ').trim()), '365 Tage übrig Heute ist Tag 1 von 366', 'Schaltjahr'); await p.getByRole('button', { name: 'Mitnehmen' }).click(); gleich((await daten(p)).ziele[0].jahr, 2028);
   }, { zeit: '2027-12-31T23:55:00' }],
   ['Projekt: Schritte, Prozent, nächster Schritt, Status, Teile, Drucke, Tests', async (p) => {
     const id = await schritt(p); await neu(p, 'Neuer Bauschritt', 'Erst das'); await neu(p, 'Neuer Bauschritt', 'Dann das');
@@ -172,7 +172,7 @@ const faelle = [
   ['Synth: Start klingt, Schritte liegen genau im Takt, Stopp und Seitenwechsel sind still', async (p) => {
     await zu(p, 'synth'); gleich(await pegel(p), 0, 'vorher still');
     await p.evaluate(() => { window.starts = []; const f = OscillatorNode.prototype.start; OscillatorNode.prototype.start = function (t) { if (this.type === 'square') window.starts.push(t); return f.call(this, t); }; });
-    await p.getByRole('button', { name: 'Start', exact: true }).click(); await p.waitForTimeout(2600); wahr(await pegel(p) > 0.02, 'hörbar'); gleich(await p.locator('.kachel.jetzt').count(), 1, 'leuchtender Schritt');
+    await p.getByRole('button', { name: 'Start', exact: true }).click(); await p.waitForTimeout(2600); wahr(await pegel(p) > 0.02, 'hörbar'); gleich(await p.locator('.kachel.jetzt').count(), 1, 'leuchtender Schritt'); gleich(new Set(await p.locator('.geraet .kachel').evaluateAll((l) => l.map((x) => x.offsetTop))).size, 1, '16 Schritte in einer Reihe');
     const abst = await p.evaluate(() => window.starts.filter((t) => t > 0).map((t, i, a) => t - a[i - 1]).slice(1)), s = 60 / 84 / 4; // Muster 1: jeder zweite Schritt klingt
     wahr(abst.length >= 4 && abst.every((d) => Math.abs(d - 2 * s) < 0.002), `Abstände ${abst.map((x) => x.toFixed(3))} statt ${(2 * s).toFixed(3)}`);
     await p.getByRole('button', { name: 'Stopp' }).click(); await p.waitForTimeout(250); gleich([await p.locator('.kachel.jetzt').count(), await p.locator('.klaviatur .an').count()], [0, 0], 'Lichter aus');
@@ -212,7 +212,7 @@ const faelle = [
     const [e, g, h] = [await t('E3'), await t('G3'), await t('A3')]; await sende('touchStart', [{ ...e, id: 1 }]); await sende('touchStart', [{ ...e, id: 1 }, { ...g, id: 2 }]); gleich(await leuchtet(p), ['E3', 'G3'], 'zwei Finger'); await sende('touchMove', [{ ...e, id: 1 }, { ...h, id: 2 }]); gleich(await leuchtet(p), ['E3', 'A3'], 'wischen'); await p.waitForTimeout(150); wahr(await pegel(p) > 0.02, 'hörbar'); await sende('touchEnd', []); gleich(await leuchtet(p), []);
   }, { handy: true }],
   ['Planer: Termin eintragen, Monat und Rhythmus, steht unter Heute und in der Woche', async (p) => {
-    await zu(p, 'planer'); await p.getByRole('button', { name: /^Mittwoch, 6\. Januar 2027/ }).click(); await p.getByRole('textbox', { name: 'Neuer Termin' }).fill('Probetermin'); await p.getByLabel('Uhrzeit').fill('18:30'); await p.getByRole('button', { name: /eintragen$/ }).click();
+    await zu(p, 'planer'); await p.getByRole('button', { name: /^Mittwoch, 6\. Januar 2027/ }).click(); await p.getByRole('heading', { name: 'Mittwoch, 6. Januar 2027' }).waitFor(); await p.getByRole('textbox', { name: 'Neuer Termin' }).fill('Probetermin'); await p.getByLabel('Uhrzeit').fill('18:30'); await p.getByRole('button', { name: /eintragen$/ }).click();
     gleich((await daten(p)).termine.map((t) => [t.titel, t.datum, t.zeit]), [['Probetermin', '2027-01-06', '18:30']]); wahr(await p.getByRole('button', { name: /^Mittwoch, 6\. Januar 2027: Probetermin/ }).isVisible(), 'im Kalender');
     await p.getByRole('textbox', { name: 'Schwerpunkt im Januar' }).fill('Ein Regal bauen'); await p.getByRole('textbox', { name: 'Rhythmus am Mo' }).fill('Werkstatt'); await p.getByRole('textbox', { name: 'Rhythmus am Mo' }).blur();
     await zu(p, 'heute'); const k = p.locator('.tagesplan'); for (const t of ['Werkstatt', 'Ein Regal bauen', 'Probetermin, in 2 Tagen']) wahr(await k.getByText(t).isVisible(), t);
@@ -222,6 +222,18 @@ const faelle = [
     await neu(p, 'Wie läuft dein Tag?', '2 Gläser Wasser, 30 g Eiweiß, Regal streichen, morgen 14 Uhr Probetermin, Milch kaufen'); let d = await daten(p);
     gleich([d.tage['2027-01-04'], d.aufgaben[0].text, d.termine[0].datum, d.termine[0].zeit, d.einkauf[0].text], [{ wasser: 2, eiweiss: 30 }, 'Regal streichen', '2027-01-05', '14:00', 'Milch']);
     await p.getByRole('button', { name: 'Rückgängig' }).click(); d = await daten(p); gleich([d.aufgaben.length, d.termine.length, d.einkauf.length, d.tage['2027-01-04']?.wasser ?? null], [0, 0, 0, null]);
+  }],
+  ['Training am Körper bauen: Muskel antippen, Übungen wählen, heute abhaken', async (p) => {
+    await zu(p, 'leben/training'); const brust = p.getByRole('button', { name: 'Brust, vorne' }); await brust.click({ force: true }); gleich(await brust.getAttribute('aria-pressed'), 'true', 'Brust gewählt'); gleich(await p.locator('.uebungs-karte.an').count(), 1, 'erste Übung liegt bereit');
+    await p.getByRole('button', { name: 'Trizeps, hinten' }).focus(); await p.keyboard.press('Enter'); gleich(await p.locator('.uebungs-karte.an').count(), 2, 'auch per Tastatur');
+    await p.getByRole('button', { name: 'Training erstellen (2)' }).click(); let d = await daten(p); gleich([d.trainings.length, d.trainings[0].name, d.trainings[0].uebungen.length, d.trainings[0].tage], [1, 'Brust und Trizeps', 2, [1]]);
+    await p.getByRole('button', { name: 'Bauch', exact: true }).click(); await p.getByLabel('Wohin damit?').selectOption(d.trainings[0].id); await p.getByRole('button', { name: 'Hinzufügen (1)' }).click(); gleich((await daten(p)).trainings[0].uebungen.length, 3, 'zu bestehendem Training');
+    await zu(p, 'heute'); const b = await p.locator('.training-heute .uebungsfigur').boundingBox(); wahr(b.width < 260, `Figur zu breit: ${b.width}`); wahr(await p.getByRole('img', { name: '0 von 3 geschafft' }).isVisible(), 'Fortschritt');
+    await zu(p, 'leben/training'); await p.getByRole('checkbox').first().click(); await zu(p, 'leben/training'); wahr(await p.locator('.baukasten .muskel.trainiert').count() > 0, 'trainierte Muskeln leuchten');
+  }],
+  ['Aussehen: weißes Glas ist Vorgabe, Wechsel bleibt nach dem Neuladen', async (p) => {
+    const a = () => p.evaluate(() => document.documentElement.dataset.aussehen); gleich(await a(), 'glas'); wahr(await p.evaluate(() => matchMedia('(prefers-reduced-motion: no-preference)').matches), 'Bewegung erlaubt');
+    await zu(p, 'einstellungen'); await p.getByText('Blaues Glas', { exact: true }).click(); gleich(await a(), 'blau'); await p.waitForTimeout(400); await p.reload(); await p.locator('main h1').waitFor(); gleich(await a(), 'blau', 'nach Neuladen');
   }],
   ['Training, Vitamine, Eiweiß', async (p) => {
     await zu(p, 'leben/training'); await neu(p, 'Name des Trainings', 'Ganzkörper'); await neu(p, 'Neue Übung', 'Kniebeuge'); await p.getByLabel('Gewicht Kniebeuge').fill('42.5'); wahr(await p.getByText('Heute dran').isVisible(), 'heute dran');

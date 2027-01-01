@@ -4,7 +4,9 @@ import { aendern, useZustand } from '../lib/speicher';
 import * as r from '../lib/rechnen';
 import { dauerText, isoWoche, plusTage, tagKurz, tagMonat, wochenTage, wochentag } from '../lib/datum';
 import { brueckentag, feiertag, termineAm } from '../lib/planer';
-import type { Iso, Woche } from '../lib/typen';
+import { muskelTage } from '../lib/uebungen';
+import { Koerper } from '../teile/Koerper';
+import type { Iso, Muskel, Woche } from '../lib/typen';
 import { Feld, Karte, Leer, Neu } from '../teile/ui';
 import { X } from 'lucide-react';
 
@@ -18,6 +20,7 @@ export function WocheSeite({ heute }: { heute: Iso }) {
   const schlaf = r.durchschnitt(tage.map((t) => z.tage[t]?.schlafStunden));
   const zeit = r.minuten(z.zeiten, tage);
   const bewegung = tage.filter((t) => z.tage[t]?.bewegung).length;
+  const trainiert = muskelTage(z, tage[6]);
   const jeProjekt = z.projekte.map((p) => ({ p, m: r.minuten(z.zeiten, tage, p.id) })).filter((x) => x.m).sort((a, b) => b.m - a.m);
   const ohne = z.zeiten.filter((x) => tage.includes(x.datum) && !z.projekte.some((p) => p.id === x.projektId)).reduce((s, x) => s + x.minuten, 0);
   const eintraege = tage.some((t) => r.hatEintraege(z, t)) || zeit > 0;
@@ -54,6 +57,7 @@ export function WocheSeite({ heute }: { heute: Iso }) {
         {jeProjekt.length || ohne ? <ul className="zeit-balken">{jeProjekt.map(({ p, m }) => <li key={p.id}><a href={`#/projekt/${p.id}`}>{p.titel}</a><i style={{ width: `${(m / groesste) * 100}%` }} /><span>{dauerText(m)}</span></li>)}{ohne > 0 && <li><span>Ohne Projekt</span><i style={{ width: `${(ohne / groesste) * 100}%` }} /><span>{dauerText(ohne)}</span></li>}</ul> : <Leer>Noch keine Zeit gebucht. Das macht der Fokus-Timer für dich.</Leer>}
       </Karte>
 
+      {Object.keys(trainiert).length > 0 && <Karte titel="Trainierte Muskeln" art="breit"><Koerper an={Object.keys(trainiert) as Muskel[]} name="Diese Woche trainiert" /></Karte>}
       <Karte titel="Nicht diese Woche">
         {!daten.nicht?.length && <Leer>Was lässt du bewusst liegen? Aufschreiben entlastet.</Leer>}
         <ul className="liste">{daten.nicht?.map((n) => <li key={n.id} className="zeile"><span className="wachs">{n.text}</span><button className="symbol leise" aria-label={`${n.text} entfernen`} onClick={() => setze((x) => { x.nicht = x.nicht?.filter((y) => y.id !== n.id); })}><X size={18} /></button></li>)}</ul>

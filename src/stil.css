@@ -1,4 +1,5 @@
 @import './klang/synth.css';
+@import './glas.css';
 /* Schriften: Barlow und Silkscreen, beide unter der freien SIL Open Font License, mit eingebettet. */
 @font-face { font-family: Barlow; font-weight: 400; font-display: swap; src: url('@fontsource/barlow/files/barlow-latin-400-normal.woff2') format('woff2'); }
 @font-face { font-family: Barlow; font-weight: 600; font-display: swap; src: url('@fontsource/barlow/files/barlow-latin-600-normal.woff2') format('woff2'); }
@@ -9,6 +10,8 @@
 :root {
   --nacht: #0b1017; --blech: #141d27; --blech-hell: #1c2833; --linie: rgb(243 238 230 / .11); --linie-stark: rgb(243 238 230 / .24);
   --papier: #f3eee6; --grau: #a9b4bd; --orange: #e8833a; --orange-hell: #f6a765; --wasser: #5fb4cc; --rot: #f08a7a;
+  --haus1: #14202b; --haus2: #1b2936; --haus3: #223240; --haus4: #2a3b4a; --fluss-oben: #16222e; --fluss-unten: #0e161f; --pegel: #1a2833; --pegel-an: #ffd9a8; --turmlicht: #f0b26b;
+  --pille: #e8833a; --pille-hell: #f6a765; --koerper: #2b3946; --muskel: #465766; --muskel-halb: #a5683c; --figur: #a9b4bd; --geraet: #4b5c69; --griff: #f3eee6;
   --zahl: 'Barlow Condensed', 'Arial Narrow', sans-serif;
   color-scheme: dark;
 }
@@ -186,8 +189,6 @@ details summary { cursor: pointer; padding: 10px 0; color: var(--orange-hell); }
 .wasser-zeile { display: flex; align-items: center; justify-content: space-between; }
 .gross-zahl { font: 600 52px/1 var(--zahl); }
 .gross-zahl small { font-size: 26px; }
-.glaeser { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; color: #40515f; }
-.glaeser .voll { color: var(--wasser); fill: var(--wasser); }
 .schlaf-stunden { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
 .schlaf-stunden input { width: 96px; font: 600 34px/1 var(--zahl); text-align: center; }
 .jahresleiste { display: flex; align-items: center; gap: 16px; color: var(--grau); text-decoration: none; padding: 8px 4px; }
@@ -272,10 +273,6 @@ tr.jetzt > th { box-shadow: inset 3px 0 var(--orange); padding-left: 12px; }
 .morgen { background: var(--orange); } .abend { background: var(--wasser); }
 .legende i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin: 0 6px 0 12px; } .legende i:first-child { margin-left: 0; }
 .jahr-kopf p { font-size: 18px; } .jahr-kopf strong { font: 600 52px/1 var(--zahl); margin-right: 4px; }
-.monate { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px; margin-top: 16px; }
-.monate span { display: block; height: 16px; border-radius: 3px; background: #2a3844; overflow: hidden; }
-.monate i { display: block; height: 100%; background: var(--orange); }
-.monate .jetzt small { color: var(--papier); font-weight: 600; }
 .ziel { padding-top: 0; overflow: hidden; }
 .berg { display: block; width: calc(100% + 44px); margin: 0 -22px 14px; background: linear-gradient(#101923, #1a2733); }
 .kletterer { transition: cx .6s, cy .6s; }
@@ -403,12 +400,12 @@ kbd { display: inline-grid; place-items: center; min-width: 44px; height: 34px; 
 .heute:not(.rau) .schlaf { grid-row: span 2; } .heute:not(.rau) .gewohnheiten { grid-column: span 8; }
 .heute { align-items: stretch; } .heute .notiz.breit { grid-column: 1 / -1; }
 .radar .liste { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 0 28px; } .radar .liste > li + li { border-top: 0; } .radar .zeile { align-items: flex-start; }
-.kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 9px; }
-.kachel { display: grid; justify-items: center; align-content: start; gap: 1px; padding: 10px 6px 12px; border-radius: 14px; border: 1px solid var(--linie); background: rgb(243 238 230 / .07); text-align: center; min-width: 0; }
-.kachel:hover { border-color: var(--linie-stark); }
-.kachel svg { width: 60px; height: 60px; } .kachel strong { font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; } .kachel small { font-size: 14px; line-height: 1.25; }
-.kachel.an, .kachel.an strong { color: var(--papier); }
-.kachel.an { background: rgb(95 180 204 / .2); border-color: rgb(95 180 204 / .55); }
+.dosen { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 9px; }
+.dose { display: grid; justify-items: center; align-content: start; gap: 1px; padding: 10px 6px 12px; border-radius: 14px; border: 1px solid var(--linie); background: rgb(243 238 230 / .07); text-align: center; min-width: 0; }
+.dose:hover { border-color: var(--linie-stark); }
+.dose svg { width: 60px; height: 60px; } .dose strong { font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; } .dose small { font-size: 14px; line-height: 1.25; }
+.dose.an, .dose.an strong { color: var(--papier); }
+.dose.an { background: rgb(95 180 204 / .2); border-color: rgb(95 180 204 / .55); }
 .haekchen { fill: none; stroke: var(--wasser); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 48; animation: zeichnen .3s ease-out; }
 .kruemel { fill: var(--wasser); opacity: 0; animation: kruemel .5s ease-out; }
 @keyframes zeichnen { from { stroke-dashoffset: 48; } }
@@ -426,36 +423,33 @@ kbd { display: inline-grid; place-items: center; min-width: 44px; height: 34px; 
 
 /* ---------- Aussehen: blaues Glas ----------
    Gleiche Seite, andere Farben. Warm bleiben nur die Lichter am Rheinturm und in den Häusern. */
-:root[data-aussehen=glas] {
+:root[data-aussehen=blau] {
   --nacht: #06275c; --blech: #0d4489; --blech-hell: #1763b0; --linie: rgb(168 220 255 / .24); --linie-stark: rgb(178 225 255 / .46);
   --papier: #f2f9ff; --grau: #b9d6f2; --orange: #8fdcff; --orange-hell: #b4e8ff; --wasser: #6fd3ff; --rot: #ffb3a8;
+  --haus1: #15559f; --haus2: #104a90; --haus3: #0d4183; --haus4: #0a3672; --fluss-oben: #0d4488; --fluss-unten: #07306b; --pegel: #1d5ea5; --pille: #1d7fd6; --pille-hell: #2db9ea;
 }
-[data-aussehen=glas] body { background: #07306b linear-gradient(158deg, #2f74bd 0%, #0c4288 34%, #06275c 72%, #0a3f86 100%) fixed; }
-[data-aussehen=glas] .karte, [data-aussehen=glas] .projekte { background: linear-gradient(155deg, rgb(28 104 184 / .62), rgb(6 44 110 / .78) 60%); border-color: rgb(140 212 255 / .5); box-shadow: inset 0 0 20px rgb(96 190 255 / .17), inset 0 1px 0 rgb(214 240 255 / .32); }
-[data-aussehen=glas] .schritt, [data-aussehen=glas] .karte.betont { background: linear-gradient(150deg, rgb(56 160 236 / .78), rgb(10 66 148 / .84) 70%); border-color: rgb(178 230 255 / .8); }
-[data-aussehen=glas] .held { background: linear-gradient(#0a3a80, #1a66b4 78%, #2f86cf); border-color: rgb(140 212 255 / .5); }
-[data-aussehen=glas] .skyline g[fill="#14202B"] { fill: #15559f; } [data-aussehen=glas] .skyline g[fill="#1B2936"] { fill: #104a90; }
-[data-aussehen=glas] .skyline g[fill="#223240"] { fill: #0d4183; } [data-aussehen=glas] .skyline g[fill="#2A3B4A"] { fill: #0a3672; } [data-aussehen=glas] .skyline g[stroke="#2A3B4A"] { stroke: #0a3672; }
-[data-aussehen=glas] .skyline stop:first-of-type { stop-color: #0d4488; } [data-aussehen=glas] .skyline stop:last-of-type { stop-color: #07306b; }
-[data-aussehen=glas] .skyline circle[fill="#1A2833"] { fill: #1d5ea5; } [data-aussehen=glas] .fenster-licht { opacity: .8; }
-[data-aussehen=glas] .datum { color: #d3e8fb; } [data-aussehen=glas] .held .knopf:not(.haupt) { background: rgb(6 44 104 / .8); }
-[data-aussehen=glas] .ring { background: radial-gradient(circle at 34% 26%, #4fb4ee, #0b4a9c 52%, #052352); box-shadow: 0 0 44px rgb(96 200 255 / .5); } [data-aussehen=glas] .ring-wert { stroke: #fff; }
-[data-aussehen=glas] .ring-bahn { stroke: rgb(180 225 255 / .25); } [data-aussehen=glas] .ring-text span { color: #dceefe; }
-[data-aussehen=glas] .knopf.haupt { background: #f2f9ff; border-color: #f2f9ff; color: #06306e; } [data-aussehen=glas] .knopf.haupt:hover:not(:disabled) { background: #cfeaff; }
-[data-aussehen=glas] .haken { border-color: #a9cff0; } [data-aussehen=glas] :is(.haken.an, .plus, .kalender .heute b) { background: #f2f9ff; border-color: #f2f9ff; color: #06306e; }
-[data-aussehen=glas] :is(.feld.rahmen, .eingabe, select, input[type=number], input[type=date], input[type=time], .menge, .feld:focus, .schieber) { background-color: rgb(4 32 82 / .6); }
-[data-aussehen=glas] .prio { background-color: transparent; } [data-aussehen=glas] option { background: #07306b; color: #f2f9ff; }
-[data-aussehen=glas] ::placeholder { color: #a3c5e6; } [data-aussehen=glas] :is(.symbol.leise, .symbol.winzig, .stufen.wahl > *, .tage-wahl button, .strich) { color: #a9c9e8; }
-[data-aussehen=glas] :is(.aufgabe.fertig > .feld, .aufgabe.fertig > .wachs) { color: #a3c5e6; }
-[data-aussehen=glas] :is(.balken, .monate span, .stufen i:not(.an)) { background: rgb(160 215 255 / .22); } [data-aussehen=glas] .glaeser { color: rgb(160 210 250 / .5); }
-[data-aussehen=glas] .schieber::before { background: rgb(120 210 255 / .35); } [data-aussehen=glas] tr.jetzt > * { background: rgb(140 215 255 / .16); }
-[data-aussehen=glas] input[type=range]::-webkit-slider-runnable-track { background-image: linear-gradient(to right, #fff var(--fuell, 0%), rgb(160 215 255 / .26) var(--fuell, 0%)); }
-[data-aussehen=glas] input[type=range].offen::-webkit-slider-thumb { background: #9cc6ec; } [data-aussehen=glas] .schieber input::-webkit-slider-runnable-track { background: none; }
-[data-aussehen=glas] .leiste { background: rgb(5 36 92 / .45); } [data-aussehen=glas] .jahresplan a { background: rgb(8 56 124 / .7); } [data-aussehen=glas] .jahresplan .hier { background: #1c6fc0; }
-[data-aussehen=glas] dialog.fenster { background: #0b3d80; } [data-aussehen=glas] .unten { background: #07306b; }
-[data-aussehen=glas] .zeitungskopf h1 { text-shadow: 3px 3px 0 #1c6fc0; } [data-aussehen=glas] .berg { background: linear-gradient(#0b4084, #1a66b4); }
-[data-aussehen=glas] .kachel { background: linear-gradient(160deg, rgb(206 236 255 / .3), rgb(110 190 250 / .16)); } [data-aussehen=glas] .kachel.an { background: rgb(4 36 92 / .55); }
-[data-aussehen=glas] .schlafbalken i:not(.offen) { background: linear-gradient(#fff, #6fc6ff); }
+[data-aussehen=blau] body { background: #07306b linear-gradient(158deg, #2f74bd 0%, #0c4288 34%, #06275c 72%, #0a3f86 100%) fixed; }
+[data-aussehen=blau] .karte, [data-aussehen=blau] .projekte { background: linear-gradient(155deg, rgb(28 104 184 / .62), rgb(6 44 110 / .78) 60%); border-color: rgb(140 212 255 / .5); box-shadow: inset 0 0 20px rgb(96 190 255 / .17), inset 0 1px 0 rgb(214 240 255 / .32); }
+[data-aussehen=blau] .schritt, [data-aussehen=blau] .karte.betont { background: linear-gradient(150deg, rgb(56 160 236 / .78), rgb(10 66 148 / .84) 70%); border-color: rgb(178 230 255 / .8); }
+[data-aussehen=blau] .held { background: linear-gradient(#0a3a80, #1a66b4 78%, #2f86cf); border-color: rgb(140 212 255 / .5); }
+[data-aussehen=blau] .fenster-licht { opacity: .8; }
+[data-aussehen=blau] .datum { color: #d3e8fb; } [data-aussehen=blau] .held .knopf:not(.haupt) { background: rgb(6 44 104 / .8); }
+[data-aussehen=blau] .ring { background: radial-gradient(circle at 34% 26%, #4fb4ee, #0b4a9c 52%, #052352); box-shadow: 0 0 44px rgb(96 200 255 / .5); } [data-aussehen=blau] .ring-wert { stroke: #fff; }
+[data-aussehen=blau] .ring-bahn { stroke: rgb(180 225 255 / .25); } [data-aussehen=blau] .ring-text span { color: #dceefe; }
+[data-aussehen=blau] .knopf.haupt { background: #f2f9ff; border-color: #f2f9ff; color: #06306e; } [data-aussehen=blau] .knopf.haupt:hover:not(:disabled) { background: #cfeaff; }
+[data-aussehen=blau] .haken { border-color: #a9cff0; } [data-aussehen=blau] :is(.haken.an, .plus, .kalender .heute b) { background: #f2f9ff; border-color: #f2f9ff; color: #06306e; }
+[data-aussehen=blau] :is(.feld.rahmen, .eingabe, select, input[type=number], input[type=date], input[type=time], .menge, .feld:focus, .schieber) { background-color: rgb(4 32 82 / .6); }
+[data-aussehen=blau] .prio { background-color: transparent; } [data-aussehen=blau] option { background: #07306b; color: #f2f9ff; }
+[data-aussehen=blau] ::placeholder { color: #a3c5e6; } [data-aussehen=blau] :is(.symbol.leise, .symbol.winzig, .stufen.wahl > *, .tage-wahl button, .strich) { color: #a9c9e8; }
+[data-aussehen=blau] :is(.aufgabe.fertig > .feld, .aufgabe.fertig > .wachs) { color: #a3c5e6; }
+[data-aussehen=blau] :is(.balken, .stufen i:not(.an)) { background: rgb(160 215 255 / .22); } [data-aussehen=blau] .schieber::before { background: rgb(120 210 255 / .35); } [data-aussehen=blau] tr.jetzt > * { background: rgb(140 215 255 / .16); }
+[data-aussehen=blau] input[type=range]::-webkit-slider-runnable-track { background-image: linear-gradient(to right, #fff var(--fuell, 0%), rgb(160 215 255 / .26) var(--fuell, 0%)); }
+[data-aussehen=blau] input[type=range].offen::-webkit-slider-thumb { background: #9cc6ec; } [data-aussehen=blau] .schieber input::-webkit-slider-runnable-track { background: none; }
+[data-aussehen=blau] .leiste { background: rgb(5 36 92 / .45); } [data-aussehen=blau] .jahresplan a { background: rgb(8 56 124 / .7); } [data-aussehen=blau] .jahresplan .hier { background: #1c6fc0; }
+[data-aussehen=blau] dialog.fenster { background: #0b3d80; } [data-aussehen=blau] .unten { background: #07306b; }
+[data-aussehen=blau] .zeitungskopf h1 { text-shadow: 3px 3px 0 #1c6fc0; } [data-aussehen=blau] .berg { background: linear-gradient(#0b4084, #1a66b4); }
+[data-aussehen=blau] .dose { background: linear-gradient(160deg, rgb(206 236 255 / .3), rgb(110 190 250 / .16)); } [data-aussehen=blau] .dose.an { background: rgb(4 36 92 / .55); }
+[data-aussehen=blau] .schlafbalken i:not(.offen) { background: linear-gradient(#fff, #6fc6ff); }
 
 @media (max-width: 1080px) {
   .kalender-karte, .tag-karte { grid-column: 1 / -1; }
@@ -502,7 +496,6 @@ kbd { display: inline-grid; place-items: center; min-width: 44px; height: 34px; 
   .kalender button { min-height: 52px; padding: 4px 3px; } .kalender i { height: 5px; padding: 0; text-indent: -999px; } .kalender i.termin { background: var(--wasser); } .kalender i.geburtstag { background: var(--orange); } .kalender i.frist { background: var(--rot); } .kalender i.frei { background: #86be80; } .kalender small { display: none; }
   .projekt, .idee-zeile { grid-template-columns: minmax(0, 1fr); padding: 14px 16px; } .status { justify-self: start; }
   .quartale { grid-template-columns: 1fr; }
-  .monate { gap: 3px; } .monate small { font-size: 12px; }
-  .schmal { width: 110px; }
+    .schmal { width: 110px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

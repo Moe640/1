@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowDownToLine, CalendarPlus, CloudRain, Droplet, House, Minus, Moon, Play, Plus, Undo2 } from 'lucide-react';
+import { ArrowDownToLine, CalendarPlus, CloudRain, House, Minus, Moon, Play, Plus, Undo2 } from 'lucide-react';
 import { aendern, useZustand } from '../lib/speicher';
 import * as r from '../lib/rechnen';
 import { abstand, jahresStand, kurz, lang, plusTage, tagLang, wochentag } from '../lib/datum';
@@ -10,6 +10,8 @@ import { TerminMarke } from './Planer';
 import { TechRadar } from './Zeitung';
 import { gerichtAm, trainingsAm } from '../lib/alltag';
 import { MittelKacheln } from './Alltag';
+import { TrainingHeute } from './Training';
+import { WasserGlas } from '../teile/Grafik';
 import { Eiweiss, SchlafBalken, TagFeld } from '../teile/Tag';
 import { Skyline } from '../teile/Skyline';
 import type { Overlay } from '../App';
@@ -111,6 +113,8 @@ export function Heute({ heute, stunde, fokus, oeffne }: { heute: Iso; stunde: nu
         {e.wohnungUrl && <div className="reihe abstand"><a className="knopf" href={e.wohnungUrl} target="_blank" rel="noopener noreferrer"><House size={18} />Wohnung steuern</a></div>}
       </Karte>}
 
+      {!t.rau && <TrainingHeute heute={heute} />}
+
       <Karte titel="Nächster Schritt" art="schritt" rechts={projekt && <a href={`#/projekt/${projekt.id}`}>{projekt.titel}</a>}>
         {schritt ? <>
           <p className="schritt-text">{schritt}</p>
@@ -133,12 +137,12 @@ export function Heute({ heute, stunde, fokus, oeffne }: { heute: Iso; stunde: nu
       </Karte>
 
       {e.wasserZiel > 0 && <Karte titel="Wasser" art="wasser" rechts={wasser > 0 && <span className="leise-text">{wasser * 250 >= 1000 ? `${String(wasser * 0.25).replace('.', ',')} l` : `${wasser * 250} ml`}</span>}>
-        <div className="wasser-zeile">
+        <div className="wasser-zeile"><WasserGlas glaeser={wasser} ziel={e.wasserZiel} />
           <button className="symbol rahmen" aria-label="Ein Glas weniger" disabled={!wasser} onClick={() => setzeTag((x) => { x.wasser = Math.max(0, (x.wasser ?? 0) - 1); })}><Minus size={20} /></button>
           <p className="gross-zahl" aria-live="polite">{t.wasser ?? '–'}<small> / {e.wasserZiel}</small></p>
           <button className="symbol rahmen blau" aria-label="Ein Glas mehr" onClick={() => setzeTag((x) => { x.wasser = Math.min(40, (x.wasser ?? 0) + 1); })}><Plus size={20} /></button>
         </div>
-        <div className="glaeser" aria-hidden="true">{Array.from({ length: Math.min(e.wasserZiel, 16) }, (_, i) => <Droplet key={i} size={18} className={i < wasser ? 'voll' : ''} />)}</div>
+
       </Karte>}
 
       {!t.rau && <Karte titel="Bewegung" art="bewegung">

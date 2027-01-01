@@ -14,7 +14,9 @@
 
 **Gestaltung:** Nachtblau `#0B1017`, warmes Weiß `#F3EEE6`, Orange `#E8833A` für Fortschritt und Aktionen, Wasserblau `#5FB4CC` für Wasser und Hinweise. Schriften Barlow und Barlow Condensed, Silkscreen nur in der Zeitung. Das Erkennungszeichen ist die Düsseldorfer Skyline, deren Turmlichter die Uhrzeit zeigen.
 
-Seit dem Planer gibt es dazu das Aussehen „Blaues Glas“ als Vorgabe: dieselben Formen, blaue leuchtende Karten, weiße Hauptknöpfe. Warm bleiben dort nur die Lichter der Skyline. Messwerte wie Puls zeigt es nicht, weil es keine gibt.
+Vorgabe ist das Aussehen „Weißes Glas“: durchscheinende weiße Karten auf weißem Grund mit orangem Licht, Orange für alles, was man antippt oder geschafft hat, Blau nur für Wasser. „Blaues Glas“ und „Nacht und Orange“ sind in den Einstellungen wählbar, mit denselben Formen.
+
+**Bewegte Bilder:** Jede Grafik zeigt einen echten Wert aus deinen Einträgen (Wasserglas, Jahresrad, Muskeln der letzten 7 Tage, Gewichtsverlauf) oder erklärt eine Übung. Figuren außerhalb des Bildes ruhen, und bei „weniger Bewegung“ stehen alle still. Messwerte wie Puls gibt es nicht, also zeigt die App auch keine.
 
 **Tagesfeld:** feste Regeln statt KI, damit es offline läuft. Es zeigt vor dem Eintragen, was es verstanden hat. Was es nicht kennt, wird eine Aufgabe.
 
