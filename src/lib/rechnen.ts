@@ -49,6 +49,7 @@ export const hatEintraege = (z: Zustand, tag: Iso): boolean =>
   z.aufgaben.some((a) => a.tag === tag) ||
   Object.entries(z.tage[tag] ?? {}).some(([, w]) => (Array.isArray(w) ? w.length > 0 : w !== undefined && w !== '' && w !== false));
 
+export const neueAufgabe = (text: string, tag: Iso | null, projektId: string | null = null): Aufgabe => ({ id: neueId(), text, prio: 2, dauer: null, projektId, tag, erledigt: false });
 /** Aufgabe auf einen Tag legen. Gibt false zurück, wenn dort schon drei liegen. */
 export const planen = (z: Zustand, id: string, tag: Iso): boolean => {
   const a = z.aufgaben.find((x) => x.id === id);

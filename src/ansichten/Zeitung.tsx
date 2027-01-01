@@ -19,6 +19,25 @@ const saeubern = (x: unknown): Ausgabe => {
 const aufDeutsch = (a: Artikel) => (a.url && (a.original || !new URL(a.url).hostname.endsWith('.de')) ? `https://translate.google.com/translate?sl=auto&tl=de&u=${encodeURIComponent(a.url)}` : a.url);
 const zwischen = (): Ausgabe => { try { return saeubern(JSON.parse(localStorage.getItem(MERKER) ?? 'null')); } catch { return saeubern(null); } };
 
+/** Drei Schlagzeilen für die Startseite. Holt höchstens alle sechs Stunden eine neue Ausgabe, offline bleibt die letzte. */
+export function TechRadar() {
+  const z = useZustand();
+  const [auto, setAuto] = useState<Ausgabe>(zwischen);
+  useEffect(() => {
+    if (auto.stand && Date.now() - Date.parse(auto.stand) < 6 * 3_600_000) return;
+    fetch(QUELLE, { cache: 'no-cache', signal: AbortSignal.timeout(12_000) }).then((a) => (a.ok ? a.json() : Promise.reject(new Error(String(a.status))))).then((roh) => {
+      const neu = saeubern(roh);
+      setAuto(neu);
+      localStorage.setItem(MERKER, JSON.stringify(neu));
+    }).catch(() => { /* ohne Netz bleibt die letzte Ausgabe stehen */ });
+  }, []);
+  const alle = [...(z.ausgabe?.artikel ?? []), ...auto.artikel].filter((a, i, l) => l.findIndex((b) => b.id === a.id) === i).sort((a, b) => (b.datum ?? '').localeCompare(a.datum ?? ''));
+  if (!alle.length) return null;
+  return <Karte titel="Tech-Radar" art="radar breit" rechts={<a href="#/zeitung">Ganze Ausgabe</a>}>
+    <ul className="liste">{alle.slice(0, 3).map((a) => <li key={a.id} className="zeile"><span className="wachs">{a.url ? <a href={aufDeutsch(a)} target="_blank" rel="noopener noreferrer">{a.titel}</a> : a.titel}<small>{[a.quelle, a.datum && tagMonat(a.datum)].filter(Boolean).join(', ')}</small></span></li>)}</ul>
+  </Karte>;
+}
+
 export function Zeitung({ heute }: { heute: Iso }) {
   const z = useZustand();
   const [, reiter] = useRoute();

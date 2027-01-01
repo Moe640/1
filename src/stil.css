@@ -103,7 +103,7 @@ select { min-height: 44px; max-width: 100%; background-color: #101821; text-over
 .neu .eingabe { flex: 1 1 180px; width: auto; min-width: 0; }
 .karte > .neu:first-child { margin-top: 0; }
 .karte > .chips, .karte > p + .eingabe, .karte > p + .knopf, .karte > .eingabe + .knopf { margin-top: 12px; }
-.beschriftet { display: inline-grid; gap: 4px; font-size: 15px; color: var(--grau); }
+.beschriftet { display: inline-grid; grid-template-columns: minmax(0, 1fr); max-width: 100%; gap: 4px; font-size: 15px; color: var(--grau); }
 .beschriftet > :last-child { color: var(--papier); font-size: 17px; }
 .beschriftet.block { display: grid; margin-bottom: 14px; }
 .schalter { display: inline-flex; gap: 9px; align-items: center; min-height: 40px; }
@@ -331,7 +331,134 @@ kbd { display: inline-grid; place-items: center; min-width: 44px; height: 34px; 
 @keyframes hoch { from { transform: translateY(14px); opacity: 0; } }
 
 /* ---------- Tablet und Handy ---------- */
+/* ---------- Planer ---------- */
+.marke.termin, .kalender i.termin { background: rgb(95 180 204 / .2); color: #a5dcec; }
+.marke.geburtstag, .kalender i.geburtstag { background: rgb(232 131 58 / .22); color: #ffc79a; }
+.marke.frist, .kalender i.frist { background: rgb(240 138 122 / .2); color: #ffb9ad; }
+.marke.frei, .kalender i.frei { background: rgb(134 190 128 / .2); color: #b9e0b3; }
+.marke.bruecke, .kalender i.bruecke { background: none; color: #b9e0b3; box-shadow: inset 0 0 0 1px rgb(134 190 128 / .55); }
+.jahresplan { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.jahresplan a { display: block; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--linie); background: var(--blech); color: var(--papier); text-decoration: none; min-height: 92px; }
+.jahresplan a:hover { border-color: var(--linie-stark); }
+.jahresplan strong { display: block; font: 600 20px/1.2 var(--zahl); }
+.jahresplan span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: 14.5px; line-height: 1.35; color: var(--grau); overflow-wrap: anywhere; }
+.jahresplan .vorbei { opacity: .6; }
+.jahresplan .hier { border-color: var(--orange); background: var(--blech-hell); opacity: 1; }
+@media (min-width: 1081px) { .seite.planer { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+.kalender { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.kalender .kopf { text-align: center; font-size: 14.5px; color: var(--grau); }
+.kalender button { display: flex; flex-direction: column; align-items: stretch; gap: 3px; min-height: 84px; padding: 5px; text-align: left; border: 1px solid transparent; border-radius: 9px; background: rgb(243 238 230 / .05); min-width: 0; }
+.kalender button:hover { border-color: var(--linie-stark); }
+.kalender .ruhe { background: rgb(134 190 128 / .08); }
+.kalender .fremd { opacity: .42; }
+.kalender b { font: 600 18px/1.2 var(--zahl); padding-left: 3px; }
+.kalender .heute b { align-self: flex-start; background: var(--orange); color: #1b0f05; border-radius: 6px; padding: 0 7px; }
+.kalender .an { border-color: var(--orange); }
+.kalender i { font-style: normal; font-size: 12.5px; line-height: 1.3; padding: 1px 4px; border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kalender small { font-size: 12.5px; padding-left: 4px; }
+.termin-neu { display: grid; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--linie); justify-items: start; }
+.termin-neu .reihe { align-items: end; }
+.notizfeld { font-size: 15.5px; color: var(--grau); }
+.rhythmus li { display: grid; grid-template-columns: 2.6em minmax(0, 1fr); align-items: baseline; padding: 3px 0; }
+.rhythmus b { font: 600 19px var(--zahl); color: var(--orange-hell); }
+.tagesplan dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px 24px; }
+.tagesplan .liste + dl { margin-top: 10px; }
+.tagesplan dt { font-size: 15px; color: var(--grau); }
+.abstand { margin-top: 14px; }
+.uebungen li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 4px 12px; align-items: center; padding: 9px 0; }
+.uebungen .feld.umfang { font-size: 15.5px; color: var(--grau); }
+.uebungen label { display: flex; align-items: center; gap: 6px; color: var(--grau); }
+.uebungen label input { width: 82px; text-align: right; color: var(--papier); }
+.tage-knoepfe { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
+.tage-knoepfe button { min-width: 42px; min-height: 40px; border-radius: 9px; border: 1px solid var(--linie-stark); background: none; color: var(--grau); }
+.tage-knoepfe .an { background: var(--blech-hell); color: var(--papier); border-color: var(--orange); }
+.essens-tabelle { width: 100%; border-collapse: collapse; }
+.essens-tabelle th, .essens-tabelle td { padding: 6px 8px 6px 0; text-align: left; }
+.essens-tabelle thead th { font-weight: 400; font-size: 15px; color: var(--grau); }
+.essens-tabelle tbody th { font: 600 19px var(--zahl); }
+.essens-tabelle .jetzt th { color: var(--orange-hell); }
+.essens-tabelle select { width: 100%; min-width: 150px; }
+.rezept { border-top: 1px solid var(--linie); }
+.rezept summary { color: var(--papier); font-weight: 600; } .rezept summary small { font-weight: 400; }
+.rezept-innen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 8px 24px; padding-bottom: 16px; }
+.rezept-innen .reihe { grid-column: 1 / -1; }
+.einkaufsliste { columns: 2 300px; column-gap: 32px; }
+.einkaufsliste li { break-inside: avoid; }
+.tagesplan-zelle { min-width: 190px; text-align: left; }
+.tagesplan-zelle > * { display: block; }
+.tagesplan-zelle strong { font: 600 16px/1.35 Barlow, sans-serif; }
+
+/* ---------- Tagesfeld, Vitamine, Eiweiß, Schlaf ---------- */
+.tagfeld { padding: 14px 16px; }
+.tagfeld-zeile { display: flex; align-items: center; gap: 10px; }
+.tagfeld textarea { flex: 1; min-width: 0; field-sizing: content; min-height: 46px; resize: none; background: none; border: 0; padding: 9px 6px; font-size: 20px; }
+.tagfeld textarea:focus { outline: none; } .tagfeld:focus-within { border-color: var(--wasser); }
+.senden { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--papier); color: var(--nacht); }
+.senden:disabled { opacity: .35; cursor: default; }
+.tagfeld-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+.tagfeld-chips .marke { white-space: normal; border: 0; padding: 6px 12px; } .tagfeld-chips button { color: var(--grau); }
+.tagfeld-chips button:hover { color: var(--papier); }
+.tagfeld-chips [class*="e-"] { background: rgb(95 180 204 / .26); color: var(--papier); animation: pop .22s ease-out; }
+.heute .vitamine, .heute .eiweiss { grid-column: span 6; }
+.heute:not(.rau) .schlaf { grid-row: span 2; } .heute:not(.rau) .gewohnheiten { grid-column: span 8; }
+.heute { align-items: stretch; } .heute .notiz.breit { grid-column: 1 / -1; }
+.radar .liste { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 0 28px; } .radar .liste > li + li { border-top: 0; } .radar .zeile { align-items: flex-start; }
+.kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 9px; }
+.kachel { display: grid; justify-items: center; align-content: start; gap: 1px; padding: 10px 6px 12px; border-radius: 14px; border: 1px solid var(--linie); background: rgb(243 238 230 / .07); text-align: center; min-width: 0; }
+.kachel:hover { border-color: var(--linie-stark); }
+.kachel svg { width: 60px; height: 60px; } .kachel strong { font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; } .kachel small { font-size: 14px; line-height: 1.25; }
+.kachel.an, .kachel.an strong { color: var(--papier); }
+.kachel.an { background: rgb(95 180 204 / .2); border-color: rgb(95 180 204 / .55); }
+.haekchen { fill: none; stroke: var(--wasser); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 48; animation: zeichnen .3s ease-out; }
+.kruemel { fill: var(--wasser); opacity: 0; animation: kruemel .5s ease-out; }
+@keyframes zeichnen { from { stroke-dashoffset: 48; } }
+@keyframes kruemel { from { transform: none; opacity: 1; } to { transform: translateY(-26px); opacity: 0; } }
+.shaker-zeile { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.shaker-zeile .reihe { margin-top: 14px; gap: 7px; }
+.shaker { width: 96px; flex: none; }
+.becher { fill: rgb(243 238 230 / .1); stroke: rgb(243 238 230 / .4); stroke-width: 1.5; } .pulver { fill: #f3f7fc; transition: transform .6s cubic-bezier(.3, .9, .3, 1); }
+.deckel { fill: var(--wasser); } .deckel.hell { fill: #f3f7fc; } .strich-marke { stroke: #7d93a8; stroke-width: 2; }
+.schlafbalken { margin: 12px 0 0; }
+.schlafbalken > div { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; height: 92px; }
+.schlafbalken span { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; min-height: 0; }
+.schlafbalken i { width: 100%; max-width: 16px; border-radius: 4px 4px 2px 2px; background: var(--wasser); } .schlafbalken .offen { height: 2px; background: var(--linie-stark); }
+.schlafbalken small { font-size: 12.5px; }
+
+/* ---------- Aussehen: blaues Glas ----------
+   Gleiche Seite, andere Farben. Warm bleiben nur die Lichter am Rheinturm und in den Häusern. */
+:root[data-aussehen=glas] {
+  --nacht: #06275c; --blech: #0d4489; --blech-hell: #1763b0; --linie: rgb(168 220 255 / .24); --linie-stark: rgb(178 225 255 / .46);
+  --papier: #f2f9ff; --grau: #b9d6f2; --orange: #8fdcff; --orange-hell: #b4e8ff; --wasser: #6fd3ff; --rot: #ffb3a8;
+}
+[data-aussehen=glas] body { background: #07306b linear-gradient(158deg, #2f74bd 0%, #0c4288 34%, #06275c 72%, #0a3f86 100%) fixed; }
+[data-aussehen=glas] .karte, [data-aussehen=glas] .projekte { background: linear-gradient(155deg, rgb(28 104 184 / .62), rgb(6 44 110 / .78) 60%); border-color: rgb(140 212 255 / .5); box-shadow: inset 0 0 20px rgb(96 190 255 / .17), inset 0 1px 0 rgb(214 240 255 / .32); }
+[data-aussehen=glas] .schritt, [data-aussehen=glas] .karte.betont { background: linear-gradient(150deg, rgb(56 160 236 / .78), rgb(10 66 148 / .84) 70%); border-color: rgb(178 230 255 / .8); }
+[data-aussehen=glas] .held { background: linear-gradient(#0a3a80, #1a66b4 78%, #2f86cf); border-color: rgb(140 212 255 / .5); }
+[data-aussehen=glas] .skyline g[fill="#14202B"] { fill: #15559f; } [data-aussehen=glas] .skyline g[fill="#1B2936"] { fill: #104a90; }
+[data-aussehen=glas] .skyline g[fill="#223240"] { fill: #0d4183; } [data-aussehen=glas] .skyline g[fill="#2A3B4A"] { fill: #0a3672; } [data-aussehen=glas] .skyline g[stroke="#2A3B4A"] { stroke: #0a3672; }
+[data-aussehen=glas] .skyline stop:first-of-type { stop-color: #0d4488; } [data-aussehen=glas] .skyline stop:last-of-type { stop-color: #07306b; }
+[data-aussehen=glas] .skyline circle[fill="#1A2833"] { fill: #1d5ea5; } [data-aussehen=glas] .fenster-licht { opacity: .8; }
+[data-aussehen=glas] .datum { color: #d3e8fb; } [data-aussehen=glas] .held .knopf:not(.haupt) { background: rgb(6 44 104 / .8); }
+[data-aussehen=glas] .ring { background: radial-gradient(circle at 34% 26%, #4fb4ee, #0b4a9c 52%, #052352); box-shadow: 0 0 44px rgb(96 200 255 / .5); } [data-aussehen=glas] .ring-wert { stroke: #fff; }
+[data-aussehen=glas] .ring-bahn { stroke: rgb(180 225 255 / .25); } [data-aussehen=glas] .ring-text span { color: #dceefe; }
+[data-aussehen=glas] .knopf.haupt { background: #f2f9ff; border-color: #f2f9ff; color: #06306e; } [data-aussehen=glas] .knopf.haupt:hover:not(:disabled) { background: #cfeaff; }
+[data-aussehen=glas] .haken { border-color: #a9cff0; } [data-aussehen=glas] :is(.haken.an, .plus, .kalender .heute b) { background: #f2f9ff; border-color: #f2f9ff; color: #06306e; }
+[data-aussehen=glas] :is(.feld.rahmen, .eingabe, select, input[type=number], input[type=date], input[type=time], .menge, .feld:focus, .schieber) { background-color: rgb(4 32 82 / .6); }
+[data-aussehen=glas] .prio { background-color: transparent; } [data-aussehen=glas] option { background: #07306b; color: #f2f9ff; }
+[data-aussehen=glas] ::placeholder { color: #a3c5e6; } [data-aussehen=glas] :is(.symbol.leise, .symbol.winzig, .stufen.wahl > *, .tage-wahl button, .strich) { color: #a9c9e8; }
+[data-aussehen=glas] :is(.aufgabe.fertig > .feld, .aufgabe.fertig > .wachs) { color: #a3c5e6; }
+[data-aussehen=glas] :is(.balken, .monate span, .stufen i:not(.an)) { background: rgb(160 215 255 / .22); } [data-aussehen=glas] .glaeser { color: rgb(160 210 250 / .5); }
+[data-aussehen=glas] .schieber::before { background: rgb(120 210 255 / .35); } [data-aussehen=glas] tr.jetzt > * { background: rgb(140 215 255 / .16); }
+[data-aussehen=glas] input[type=range]::-webkit-slider-runnable-track { background-image: linear-gradient(to right, #fff var(--fuell, 0%), rgb(160 215 255 / .26) var(--fuell, 0%)); }
+[data-aussehen=glas] input[type=range].offen::-webkit-slider-thumb { background: #9cc6ec; } [data-aussehen=glas] .schieber input::-webkit-slider-runnable-track { background: none; }
+[data-aussehen=glas] .leiste { background: rgb(5 36 92 / .45); } [data-aussehen=glas] .jahresplan a { background: rgb(8 56 124 / .7); } [data-aussehen=glas] .jahresplan .hier { background: #1c6fc0; }
+[data-aussehen=glas] dialog.fenster { background: #0b3d80; } [data-aussehen=glas] .unten { background: #07306b; }
+[data-aussehen=glas] .zeitungskopf h1 { text-shadow: 3px 3px 0 #1c6fc0; } [data-aussehen=glas] .berg { background: linear-gradient(#0b4084, #1a66b4); }
+[data-aussehen=glas] .kachel { background: linear-gradient(160deg, rgb(206 236 255 / .3), rgb(110 190 250 / .16)); } [data-aussehen=glas] .kachel.an { background: rgb(4 36 92 / .55); }
+[data-aussehen=glas] .schlafbalken i:not(.offen) { background: linear-gradient(#fff, #6fc6ff); }
+
 @media (max-width: 1080px) {
+  .kalender-karte, .tag-karte { grid-column: 1 / -1; }
   .projekt { grid-template-columns: minmax(0, 1fr) 176px; gap: 8px 18px; } .status { justify-self: end; }
   .projekt-stand { order: 3; } .projekt-schritt { order: 2; }
   .projekt > .status { order: 1; } .projekt-name { order: 0; }
@@ -340,10 +467,12 @@ kbd { display: inline-grid; place-items: center; min-width: 44px; height: 34px; 
   .heute .schritt, .heute .top3 { grid-column: 1 / -1; }
 }
 @media (max-width: 820px) {
+  .heute:not(.rau) .schlaf { grid-row: auto; }
+  .jahresplan { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .app { display: block; } .leiste { display: none; }
   main { padding: 14px 14px calc(104px + env(safe-area-inset-bottom)); }
   .seite, .heute { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .seite > *, .heute > *, .heute .schritt, .heute .top3, .heute .wasser, .heute .bewegung, .heute .schlaf, .heute .gewohnheiten, .heute .notiz, .heute.rau > * { grid-column: 1 / -1 !important; }
+  .seite > *, .heute > *, .heute .schritt, .heute .top3, .heute .wasser, .heute .bewegung, .heute .schlaf, .heute .gewohnheiten, .heute .notiz, .heute .vitamine, .heute .eiweiss, .heute .radar, .heute .notiz.breit, .heute.rau > * { grid-column: 1 / -1 !important; }
   .karte { padding: 17px 17px; border-radius: 16px; } .idee { padding: 0; } .ziel { padding-top: 0; } .berg { width: calc(100% + 34px); margin-inline: -17px; }
   .tabelle-rahmen { margin-inline: -17px; padding-inline: 17px; }
   .held { min-height: 0; padding: 20px 18px 112px; border-radius: 20px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 4px 12px; }
@@ -369,6 +498,8 @@ kbd { display: inline-grid; place-items: center; min-width: 44px; height: 34px; 
   .reiter { flex-wrap: nowrap; overflow-x: auto; } .reiter > * { white-space: nowrap; }
 }
 @media (max-width: 520px) {
+  .jahresplan { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } .jahresplan a { min-height: 44px; padding: 8px 4px; text-align: center; } .jahresplan strong { font-size: 17px; } .jahresplan span { display: none; } .kalender { gap: 2px; }
+  .kalender button { min-height: 52px; padding: 4px 3px; } .kalender i { height: 5px; padding: 0; text-indent: -999px; } .kalender i.termin { background: var(--wasser); } .kalender i.geburtstag { background: var(--orange); } .kalender i.frist { background: var(--rot); } .kalender i.frei { background: #86be80; } .kalender small { display: none; }
   .projekt, .idee-zeile { grid-template-columns: minmax(0, 1fr); padding: 14px 16px; } .status { justify-self: start; }
   .quartale { grid-template-columns: 1fr; }
   .monate { gap: 3px; } .monate small { font-size: 12px; }

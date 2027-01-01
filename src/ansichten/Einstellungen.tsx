@@ -51,6 +51,11 @@ export function EinstellungenSeite({ heute }: { heute: Iso }) {
         <label className="beschriftet block"><span>Bewegungsziel (leer schaltet es aus)</span><Feld wert={e.bewegungsZiel} setze={(w) => aendern((x) => { x.einstellungen.bewegungsZiel = w; })} label="Bewegungsziel" platzhalter="Zum Beispiel: 20 Minuten gehen" art="rahmen" /></label>
       </Karte>
 
+      <Karte titel="Aussehen">
+        <div className="chips" role="group" aria-label="Aussehen">{([['glas', 'Blaues Glas'], ['nacht', 'Nacht und Orange']] as const).map(([k, n]) => <button key={k} className={e.aussehen === k ? 'an' : ''} aria-pressed={e.aussehen === k} onClick={() => aendern((x) => { x.einstellungen.aussehen = k; })}>{n}</button>)}</div>
+        <label className="beschriftet block abstand"><span>Eiweißziel in Gramm am Tag (0 heißt kein Ziel)</span><input type="number" min={0} max={400} value={e.eiweissZiel} onChange={(ev) => aendern((x) => { x.einstellungen.eiweissZiel = Math.min(400, Math.max(0, Math.round(Number(ev.target.value) || 0))); })} /></label>
+      </Karte>
+
       <Karte titel="Sicherung">
         <p>Deine Daten liegen nur in diesem Browser. Mit der Sicherungsdatei bringst du sie auch auf ein anderes Gerät.</p>
         <div className="reihe"><button className="knopf haupt" onClick={sichern}><Download size={18} />Sicherung herunterladen</button>

@@ -43,7 +43,7 @@ const schritt = async (p) => { // kleines Beispielprojekt
 const faelle = [
   ['Leerer Start zeigt keine erfundenen Werte', async (p) => {
     wahr(await p.getByText('Montag, 4. Januar 2027').isVisible(), 'Datum'); wahr(await p.getByText('Erster Start').isVisible(), 'Starthinweis');
-    for (const r of ['werkstatt', 'werkstatt/teile', 'werkstatt/drucke', 'woche', 'leben', 'jahr', 'ideen', 'zeitung', 'zeitung/merkliste', 'synth', 'einstellungen', 'projekt/gibtsnicht']) { await zu(p, r); wahr(await p.locator('main h1, main h2').first().isVisible(), r); }
+    for (const r of ['werkstatt', 'werkstatt/teile', 'werkstatt/drucke', 'woche', 'planer', 'planer/2027-03', 'leben', 'leben/training', 'leben/vitamine', 'leben/essen', 'leben/einkauf', 'leben/wohnung', 'jahr', 'ideen', 'zeitung', 'zeitung/merkliste', 'synth', 'einstellungen', 'projekt/gibtsnicht']) { await zu(p, r); wahr(await p.locator('main h1, main h2').first().isVisible(), r); }
   }],
   ['Top 3: höchstens drei, vierte in den Vorrat, Ring rechnet, Neuladen behält alles', async (p) => {
     for (const t of ['Eins', 'Zwei', 'Drei']) await neu(p, 'Aufgabe für heute', t);
@@ -167,7 +167,7 @@ const faelle = [
   }],
   ['Handy: Leiste, Plus-Knopf, Mehr-Menü, keine Seitwärtsbewegung', async (p) => {
     await p.getByRole('button', { name: 'Neu eintragen' }).tap(); await p.locator('dialog input').first().fill('Unterwegs'); await p.locator('dialog button.haupt').tap(); await p.getByRole('button', { name: 'Mehr', exact: true }).tap(); await p.locator('dialog').getByRole('link', { name: 'Ideen' }).tap(); await p.locator('.idee-kopf', { hasText: 'Unterwegs' }).waitFor(); gleich(await p.locator('dialog[open]').count(), 0, 'Menü zu');
-    await schrittHandy(p); for (const w of [412, 360, 320]) { await p.setViewportSize({ width: w, height: 800 }); for (const r of ['heute', 'werkstatt', 'werkstatt/teile', `projekt/${(await daten(p)).projekte[0].id}`, 'woche', 'leben', 'jahr', 'ideen', 'zeitung', 'synth', 'einstellungen']) { await zu(p, r); const b = await p.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]); wahr(b[0] <= b[1], `${r} ist bei ${w} zu breit: ${b}`); } }
+    await schrittHandy(p); for (const w of [412, 360, 320]) { await p.setViewportSize({ width: w, height: 800 }); for (const r of ['heute', 'werkstatt', 'werkstatt/teile', `projekt/${(await daten(p)).projekte[0].id}`, 'woche', 'planer', 'planer/2027-03', 'leben', 'leben/training', 'leben/vitamine', 'leben/essen', 'leben/einkauf', 'leben/wohnung', 'jahr', 'ideen', 'zeitung', 'synth', 'einstellungen']) { await zu(p, r); const b = await p.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]); wahr(b[0] <= b[1], `${r} ist bei ${w} zu breit: ${b}`); } }
   }, { handy: true }],
   ['Synth: Start klingt, Schritte liegen genau im Takt, Stopp und Seitenwechsel sind still', async (p) => {
     await zu(p, 'synth'); gleich(await pegel(p), 0, 'vorher still');
@@ -211,6 +211,37 @@ const faelle = [
     const t = async (n) => { const b = await p.getByRole('button', { name: n, exact: true }).boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height - 15 }; }, c = await p.context().newCDPSession(p), sende = (type, touchPoints) => c.send('Input.dispatchTouchEvent', { type, touchPoints });
     const [e, g, h] = [await t('E3'), await t('G3'), await t('A3')]; await sende('touchStart', [{ ...e, id: 1 }]); await sende('touchStart', [{ ...e, id: 1 }, { ...g, id: 2 }]); gleich(await leuchtet(p), ['E3', 'G3'], 'zwei Finger'); await sende('touchMove', [{ ...e, id: 1 }, { ...h, id: 2 }]); gleich(await leuchtet(p), ['E3', 'A3'], 'wischen'); await p.waitForTimeout(150); wahr(await pegel(p) > 0.02, 'hörbar'); await sende('touchEnd', []); gleich(await leuchtet(p), []);
   }, { handy: true }],
+  ['Planer: Termin eintragen, Monat und Rhythmus, steht unter Heute und in der Woche', async (p) => {
+    await zu(p, 'planer'); await p.getByRole('button', { name: /^Mittwoch, 6\. Januar 2027/ }).click(); await p.getByRole('textbox', { name: 'Neuer Termin' }).fill('Probetermin'); await p.getByLabel('Uhrzeit').fill('18:30'); await p.getByRole('button', { name: /eintragen$/ }).click();
+    gleich((await daten(p)).termine.map((t) => [t.titel, t.datum, t.zeit]), [['Probetermin', '2027-01-06', '18:30']]); wahr(await p.getByRole('button', { name: /^Mittwoch, 6\. Januar 2027: Probetermin/ }).isVisible(), 'im Kalender');
+    await p.getByRole('textbox', { name: 'Schwerpunkt im Januar' }).fill('Ein Regal bauen'); await p.getByRole('textbox', { name: 'Rhythmus am Mo' }).fill('Werkstatt'); await p.getByRole('textbox', { name: 'Rhythmus am Mo' }).blur();
+    await zu(p, 'heute'); const k = p.locator('.tagesplan'); for (const t of ['Werkstatt', 'Ein Regal bauen', 'Probetermin, in 2 Tagen']) wahr(await k.getByText(t).isVisible(), t);
+    await zu(p, 'woche'); wahr(await p.getByText('18:30 Probetermin').isVisible(), 'Woche'); await zu(p, 'planer/2027-05'); wahr(await p.getByRole('button', { name: /7\. Mai 2027: Brückentag/ }).isVisible(), 'Brückentag');
+  }],
+  ['Tagesfeld: erkennt mehreres auf einmal, ein Rückgängig nimmt alles zurück', async (p) => {
+    await neu(p, 'Wie läuft dein Tag?', '2 Gläser Wasser, 30 g Eiweiß, Regal streichen, morgen 14 Uhr Probetermin, Milch kaufen'); let d = await daten(p);
+    gleich([d.tage['2027-01-04'], d.aufgaben[0].text, d.termine[0].datum, d.termine[0].zeit, d.einkauf[0].text], [{ wasser: 2, eiweiss: 30 }, 'Regal streichen', '2027-01-05', '14:00', 'Milch']);
+    await p.getByRole('button', { name: 'Rückgängig' }).click(); d = await daten(p); gleich([d.aufgaben.length, d.termine.length, d.einkauf.length, d.tage['2027-01-04']?.wasser ?? null], [0, 0, 0, null]);
+  }],
+  ['Training, Vitamine, Eiweiß', async (p) => {
+    await zu(p, 'leben/training'); await neu(p, 'Name des Trainings', 'Ganzkörper'); await neu(p, 'Neue Übung', 'Kniebeuge'); await p.getByLabel('Gewicht Kniebeuge').fill('42.5'); wahr(await p.getByText('Heute dran').isVisible(), 'heute dran');
+    await zu(p, 'leben/vitamine'); await p.getByRole('button', { name: 'Vitamin D', exact: true }).click(); await p.getByRole('button', { name: 'Vitamin D genommen' }).click();
+    await zu(p, 'heute'); wahr(await p.getByText('1 von 1 Übungen').isVisible(), 'Übungen'); gleich(await p.getByRole('button', { name: 'Vitamin D genommen' }).getAttribute('aria-pressed'), 'true'); await p.getByRole('button', { name: '30 Gramm Eiweiß mehr' }).click();
+    const t = (await daten(p)).tage['2027-01-04']; gleich([Object.values(t.uebungen), t.mittel.length, t.eiweiss], [[42.5], 1, 30]);
+    await p.clock.setFixedTime(new Date('2027-01-11T08:00:00+01:00')); await p.reload(); await zu(p, 'leben/training'); wahr(await p.getByText('Zuletzt 42,5 kg am 4.1.').isVisible(), 'letztes Gewicht');
+  }],
+  ['Essen: Rezept, Wochenplan, Einkaufsliste', async (p) => {
+    await zu(p, 'leben/essen'); await neu(p, 'Neues Rezept', 'Testpfanne'); await p.locator('summary', { hasText: 'Testpfanne' }).click(); await p.getByRole('textbox', { name: 'Zutaten Testpfanne' }).fill('400 g Reis\n1 Dose Bohnen'); await p.getByRole('textbox', { name: 'Zutaten Testpfanne' }).blur();
+    for (const t of [/^Abend am Mo/, /^Abend am Di/]) await p.getByLabel(t).selectOption({ label: 'Testpfanne' }); await zu(p, 'leben/einkauf'); wahr(await p.getByText('800 g').isVisible(), 'Menge'); await p.getByRole('checkbox', { name: 'Reis im Wagen' }).click();
+    await p.reload(); gleich(await p.getByRole('checkbox', { name: 'Reis im Wagen' }).getAttribute('aria-checked'), 'true'); await zu(p, 'heute'); wahr(await p.locator('.tagesplan').getByText('Testpfanne').isVisible(), 'unter Heute');
+  }],
+  ['Wohnung: nur echte Webadressen, Knopf unter Heute', async (p) => {
+    await zu(p, 'leben/wohnung'); await neu(p, 'Adresse der Haussteuerung', 'javascript:alert(1)'); gleich((await daten(p))?.einstellungen.wohnungUrl ?? '', ''); await neu(p, 'Adresse der Haussteuerung', 'haus.local:8123');
+    await zu(p, 'heute'); gleich(await p.getByRole('link', { name: 'Wohnung steuern' }).getAttribute('href'), 'http://haus.local:8123/');
+  }],
+  ['Aussehen umschalten bleibt nach dem Neuladen', async (p) => {
+    await zu(p, 'einstellungen'); await p.getByRole('button', { name: 'Nacht und Orange' }).click(); await p.reload(); await p.locator('main h1').waitFor(); await p.waitForTimeout(100); gleich(await p.evaluate(() => document.documentElement.dataset.aussehen), 'nacht');
+  }],
   ['Weniger Bewegung: Animationen sind aus', async (p) => { gleich(await p.evaluate(() => getComputedStyle(document.querySelector('.ring-wert')).transitionDuration), '0s'); }, { ruhig: true }],
 ];
 async function schrittHandy(p) { await p.getByRole('button', { name: 'Neu eintragen' }).tap(); await p.getByRole('radio', { name: 'Projekt' }).tap(); await p.locator('dialog input').first().fill('EinUnglaublichLangerProjektnameOhneLeerzeichenZumTesten'); await p.locator('dialog button.haupt').tap(); }

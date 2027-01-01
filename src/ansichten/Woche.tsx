@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { aendern, useZustand } from '../lib/speicher';
 import * as r from '../lib/rechnen';
-import { dauerText, isoWoche, plusTage, tagKurz, tagMonat, wochenTage } from '../lib/datum';
+import { dauerText, isoWoche, plusTage, tagKurz, tagMonat, wochenTage, wochentag } from '../lib/datum';
+import { brueckentag, feiertag, termineAm } from '../lib/planer';
 import type { Iso, Woche } from '../lib/typen';
 import { Feld, Karte, Leer, Neu } from '../teile/ui';
 import { X } from 'lucide-react';
@@ -32,11 +33,12 @@ export function WocheSeite({ heute }: { heute: Iso }) {
 
       <Karte titel="Tage" art="breit">
         <div className="tabelle-rahmen"><table className="wochen-tabelle">
-          <thead><tr><th scope="col">Tag</th><th scope="col">Tagesziel</th><th scope="col">Aufgaben</th><th scope="col">Projektzeit</th><th scope="col">Schlaf</th><th scope="col">Bewegung</th></tr></thead>
+          <thead><tr><th scope="col">Tag</th><th scope="col">Plan</th><th scope="col">Tagesziel</th><th scope="col">Aufgaben</th><th scope="col">Projektzeit</th><th scope="col">Schlaf</th><th scope="col">Bewegung</th></tr></thead>
           <tbody>{tage.map((t) => {
             const da = r.hatEintraege(z, t) && t <= heute, d = z.tage[t] ?? {}, s = r.tagesstand(z, t), a = r.aufgabenAm(z, t), m = r.minuten(z.zeiten, [t]);
             return <tr key={t} className={t === heute ? 'jetzt' : ''} aria-current={t === heute ? 'date' : undefined}>
               <th scope="row">{tagKurz(t)} <small>{tagMonat(t)}</small></th>
+              <td className="tagesplan-zelle">{[feiertag(t) || (brueckentag(t) ? 'Brückentag' : ''), ...termineAm(z, t).map((x) => `${x.zeit ? `${x.zeit} ` : ''}${x.titel}`)].filter(Boolean).map((x, i) => <strong key={i}>{x}</strong>)}{z.rhythmus[wochentag(t)] && <small>{z.rhythmus[wochentag(t)]}</small>}</td>
               <td>{da && s.prozent !== null ? <span className="mini"><i style={{ height: `${Math.max(4, s.prozent)}%` }} /><b>{s.prozent} %</b></span> : '–'}</td>
               <td>{a.length || d.verschoben ? `${a.filter((x) => x.erledigt).length} von ${a.length + (d.verschoben ?? 0)}` : '–'}</td>
               <td>{m ? dauerText(m) : '–'}</td><td>{d.schlafStunden !== undefined ? `${String(d.schlafStunden).replace('.', ',')} h` : '–'}</td><td>{d.bewegung ? 'Ja' : '–'}</td>

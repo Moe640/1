@@ -4,10 +4,22 @@ import { plusTage, tagKurz, tagMonat, wochenTage, wochentag } from '../lib/datum
 import type { Iso } from '../lib/typen';
 import { Feld, Haken, Karte, Leer, Loeschen, Neu, Regler } from '../teile/ui';
 import { aendereTag } from './Heute';
+import { EinkaufSeite, EssenSeite, TrainingSeite, VitamineSeite, WohnungSeite } from './Alltag';
 
 const VORSCHLAEGE = ['10 Minuten aufräumen', 'Handy weg ab 23 Uhr', 'Dehnen', 'Eine Seite lesen', 'Drucker abwischen'];
 
-export function Leben({ heute }: { heute: Iso }) {
+const REITER = [['', 'Gewohnheiten'], ['training', 'Training'], ['vitamine', 'Vitamine'], ['essen', 'Essen'], ['einkauf', 'Einkauf'], ['wohnung', 'Wohnung']] as const;
+export function Leben({ heute, reiter = '' }: { heute: Iso; reiter?: string }) {
+  return (
+    <div className="seite">
+      <header className="seiten-kopf"><h1>Leben</h1></header>
+      <nav className="reiter" aria-label="Leben">{REITER.map(([k, n]) => <a key={k} href={`#/leben${k && `/${k}`}`} className={reiter === k ? 'an' : ''} aria-current={reiter === k ? 'page' : undefined}>{n}</a>)}</nav>
+      {reiter === 'training' ? <TrainingSeite heute={heute} /> : reiter === 'vitamine' ? <VitamineSeite heute={heute} /> : reiter === 'essen' ? <EssenSeite heute={heute} /> : reiter === 'einkauf' ? <EinkaufSeite heute={heute} /> : reiter === 'wohnung' ? <WohnungSeite /> : <Gewohnheiten heute={heute} />}
+    </div>
+  );
+}
+
+function Gewohnheiten({ heute }: { heute: Iso }) {
   const z = useZustand();
   const tage = wochenTage(heute), t = z.tage[heute] ?? {};
   const neu = (name: string) => aendern((x) => { x.gewohnheiten.push({ id: r.neueId(), name, tage: [1, 2, 3, 4, 5, 6, 7], seit: heute }); });
@@ -15,8 +27,7 @@ export function Leben({ heute }: { heute: Iso }) {
   const hatEnergie = letzte.some((d) => z.tage[d]?.energieMorgen !== undefined || z.tage[d]?.energieAbend !== undefined);
   const frei = VORSCHLAEGE.filter((v) => !z.gewohnheiten.some((g) => g.name === v));
   return (
-    <div className="seite">
-      <header className="seiten-kopf"><h1>Leben</h1></header>
+    <>
       <Karte titel="Gewohnheiten diese Woche" art="breit">
         {!z.gewohnheiten.length && <Leer>Noch keine Gewohnheit. Fang mit einer einzigen an.</Leer>}
         {z.gewohnheiten.length > 0 && <div className="tabelle-rahmen"><table className="gewohnheiten-tabelle">
@@ -54,6 +65,6 @@ export function Leben({ heute }: { heute: Iso }) {
         <ul className="liste">{z.hinweise.map((h) => <li key={h.id} className="zeile"><input type="time" value={h.uhrzeit} aria-label={`Uhrzeit für ${h.text}`} onChange={(e) => e.target.value && aendern((x) => { x.hinweise.find((y) => y.id === h.id)!.uhrzeit = e.target.value; })} /><span className="wachs"><Feld pflicht wert={h.text} setze={(w) => aendern((x) => { x.hinweise.find((y) => y.id === h.id)!.text = w; })} label="Hinweis" /></span><Loeschen name="Hinweis" weg={(x) => { x.hinweise = x.hinweise.filter((y) => y.id !== h.id); }} /></li>)}</ul>
         <Neu label="Neuer Hinweis, startet um 20:00" los={(text) => aendern((x) => { x.hinweise.push({ id: r.neueId(), text, uhrzeit: '20:00' }); })} />
       </Karte>
-    </div>
+    </>
   );
 }

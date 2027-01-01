@@ -29,6 +29,14 @@ describe('Übernahme', () => {
     z.projekte = z.projekte.filter((p) => p.id !== 'c');
     expect(fuehreZusammen(z, structuredClone(paket))).toMatchObject({ neu: 0 }); // inzwischen selbst gelöscht
   });
+  it('bringt den Jahresplan dazu, füllt aber nur leere Felder', () => {
+    const z = mit(pr('a')), neu = mit(pr('a')); z.monate['2027-01'] = { fokus: 'Meins' }; z.rhythmus = { 1: 'Meins' };
+    neu.monate = { '2027-01': { fokus: 'Neu', projektId: 'a' }, '2027-02': { fokus: 'Neu' } }; neu.rhythmus = { 1: 'Neu', 2: 'Neu' };
+    neu.termine = [{ id: 't', titel: 'Beispiel', datum: '2027-02-01', bis: null, zeit: '', art: 'termin', jaehrlich: false, notiz: '' }];
+    const paket = { zustand: neu, alt: fingerabdruecke([mit(pr('a')), neu]) };
+    fuehreZusammen(z, structuredClone(paket)); expect([z.monate['2027-01'], z.monate['2027-02'], z.rhythmus, z.termine.length]).toEqual([{ fokus: 'Meins', projektId: 'a' }, { fokus: 'Neu' }, { 1: 'Meins', 2: 'Neu' }, 1]);
+    z.rhythmus[2] = 'Anders'; fuehreZusammen(z, structuredClone(paket)); expect([z.termine.length, z.rhythmus[2]]).toEqual([1, 'Anders']);
+  });
   it('packt und entpackt, auch aus dem ganzen Link, und meldet Abgeschnittenes', async () => {
     const p = { zustand: mit(pr('ä„ö“🔧')), alt: { a: { seit: 0, f: ['1'] } } }, code = await packe(p);
     expect(code).toMatch(/^[\w-]+$/);

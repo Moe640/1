@@ -3,7 +3,9 @@ import type { Zustand } from './typen';
 // Übernahme-Paket: bringt vorbereitete Projekte in die App, ohne eigene Einträge zu überschreiben.
 // Die Daten stehen im Link hinter dem #. Diesen Teil schickt der Browser nie an einen Server.
 
-const LISTEN = ['projekte', 'ideen', 'teile', 'drucke', 'tests', 'ziele'] as const;
+const LISTEN = ['projekte', 'ideen', 'teile', 'drucke', 'tests', 'ziele', 'termine', 'gewohnheiten', 'hinweise', 'trainings', 'mittel', 'rezepte'] as const;
+/** Texte je Zeitraum. Hier füllt die Übernahme nur leere Felder. */
+const PLAENE = ['quartale', 'monate'] as const;
 /**
  * „alt“: je Eintrag die Fingerabdrücke aller ausgelieferten Fassungen und die Nummer der ersten, in der er vorkam.
  * Daran erkennt die App, was du selbst geändert oder gelöscht hast.
@@ -56,7 +58,12 @@ export const fuehreZusammen = (z: Zustand, { zustand: neu, alt }: Paket): Ergebn
     if (zaehlt) erg.neu += dazu.length;
     (z[l] as Eintrag[]) = [...bleibt, ...dazu];
   }
-  if (leer) z.einstellungen = { ...z.einstellungen, name: neu.einstellungen.name, fokusProjekt: neu.einstellungen.fokusProjekt };
+  for (const k of PLAENE) for (const [zeitraum, plan] of Object.entries(neu[k])) {
+    const hier = ((z[k] as Record<string, Record<string, unknown>>)[zeitraum] ??= {});
+    for (const [feld, wert] of Object.entries(plan)) if (!hier[feld]) hier[feld] = wert;
+  }
+  for (const k of ['rhythmus', 'essensplan'] as const) for (const [feld, text] of Object.entries(neu[k])) if (!z[k][feld]?.trim()) z[k][feld] = text;
+  if (leer) z.einstellungen = { ...z.einstellungen, name: neu.einstellungen.name || z.einstellungen.name, fokusProjekt: neu.einstellungen.fokusProjekt ?? z.einstellungen.fokusProjekt };
   return erg;
 };
 

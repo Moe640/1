@@ -1,10 +1,16 @@
 import { useState } from 'react';
-import { ArrowDownToLine, CalendarPlus, CloudRain, Droplet, Minus, Moon, Play, Plus, Undo2 } from 'lucide-react';
+import { ArrowDownToLine, CalendarPlus, CloudRain, Droplet, House, Minus, Moon, Play, Plus, Undo2 } from 'lucide-react';
 import { aendern, useZustand } from '../lib/speicher';
 import * as r from '../lib/rechnen';
-import { abstand, jahresStand, kurz, lang, plusTage, tagLang } from '../lib/datum';
-import type { Aufgabe, Iso, Prio, Tag } from '../lib/typen';
+import { abstand, jahresStand, kurz, lang, plusTage, tagLang, wochentag } from '../lib/datum';
+import { demnaechst, feiertag, inTagen, termineAm } from '../lib/planer';
+import { MAHLZEITEN, type Aufgabe, type Iso, type Prio, type Tag } from '../lib/typen';
 import { Balken, Feld, Fenster, Haken, Karte, Leer, Loeschen, melde, Neu, Regler, Ring, Schieber } from '../teile/ui';
+import { TerminMarke } from './Planer';
+import { TechRadar } from './Zeitung';
+import { gerichtAm, trainingsAm } from '../lib/alltag';
+import { MittelKacheln } from './Alltag';
+import { Eiweiss, SchlafBalken, TagFeld } from '../teile/Tag';
 import { Skyline } from '../teile/Skyline';
 import type { Overlay } from '../App';
 
@@ -28,11 +34,10 @@ export function AufgabenZeile({ a, children }: { a: Aufgabe; children?: React.Re
   );
 }
 
-const neueAufgabe = (text: string, tag: Iso | null, projektId: string | null = null): Aufgabe => ({ id: r.neueId(), text, prio: 2, dauer: null, projektId, tag, erledigt: false });
 /** Legt eine Aufgabe an. Ist der Tag voll, landet sie im Vorrat. */
 export const aufgabeAnlegen = (text: string, tag: Iso, wann: string, projektId: string | null = null) => {
   let passt = true;
-  aendern((z) => { passt = r.aufgabenAm(z, tag).length < r.MAX_TOP; z.aufgaben.push(neueAufgabe(text, passt ? tag : null, projektId)); });
+  aendern((z) => { passt = r.aufgabenAm(z, tag).length < r.MAX_TOP; z.aufgaben.push(r.neueAufgabe(text, passt ? tag : null, projektId)); });
   melde(passt ? `Steht für ${wann}` : `Für ${wann} sind drei Aufgaben drin. Die neue liegt im Vorrat.`);
 };
 
@@ -57,6 +62,9 @@ export function Heute({ heute, stunde, fokus, oeffne }: { heute: Iso; stunde: nu
   const leer = !z.projekte.length && !z.aufgaben.length && !z.ideen.length;
   const setzeTag = (f: (t: Tag) => void) => aendereTag(heute, f);
   const wasser = t.wasser ?? 0;
+  const termine = termineAm(z, heute), frei = feiertag(heute), rhythmus = z.rhythmus[wochentag(heute)]?.trim(), monat = z.monate[heute.slice(0, 7)]?.fokus?.trim(), bald = demnaechst(z, heute, 1)[0];
+  const trainings = t.rau ? [] : trainingsAm(z, heute), essen = (['mittag', 'abend'] as const).map((m) => [MAHLZEITEN[m], gerichtAm(z, heute, m)] as const).filter(([, g]) => g);
+  const mitEiweiss = !t.rau && (e.eiweissZiel > 0 || z.trainings.length > 0);
   const sicherungAlt = !leer && (!e.letzteSicherung || abstand(e.letzteSicherung, heute) >= 14);
 
   return (
@@ -75,6 +83,8 @@ export function Heute({ heute, stunde, fokus, oeffne }: { heute: Iso; stunde: nu
         <Ring prozent={stand.prozent} unten={stand.geplant ? `${stand.fertig} von ${stand.geplant}` : 'nichts geplant'} />
       </section>
 
+      <TagFeld heute={heute} />
+
       {leer && <Karte titel="Erster Start" art="breit betont">
         <p>Hier ist noch alles leer. Hast du eine Startdatei oder Sicherung? Dann lies sie ein. Sonst leg einfach los.</p>
         <div className="reihe"><a className="knopf haupt" href="#/einstellungen"><ArrowDownToLine size={18} />Datei einlesen</a><button className="knopf" onClick={() => oeffne('projekt')}>Erstes Projekt anlegen</button></div>
@@ -88,6 +98,18 @@ export function Heute({ heute, stunde, fokus, oeffne }: { heute: Iso; stunde: nu
       </Karte>}
 
       {hinweise.map((h) => <div key={h.id} className="hinweis breit reihe"><span className="wachs">{h.text}</span><button className="knopf klein" onClick={() => setzeTag((x) => { x.hinweiseWeg = [...(x.hinweiseWeg ?? []), h.id]; })}>Erledigt</button></div>)}
+
+      {(termine.length > 0 || frei || rhythmus || monat || bald || trainings.length > 0 || essen.length > 0 || e.wohnungUrl) && <Karte titel="Heute im Planer" art="breit tagesplan" rechts={<a href="#/planer">Öffnen</a>}>
+        {(termine.length > 0 || frei) && <ul className="liste">{frei && <li className="zeile"><span className="marke frei">Feiertag</span><span className="wachs">{frei}</span></li>}{termine.map((x) => <li key={x.id} className="zeile"><TerminMarke t={x} /><span className="wachs">{x.titel}</span></li>)}</ul>}
+        <dl>
+          {rhythmus && !t.rau && <div><dt>Dein {tagLang(heute)}</dt><dd>{rhythmus}</dd></div>}
+          {monat && <div><dt>Diesen Monat</dt><dd>{monat}</dd></div>}
+          {trainings.map((x) => <div key={x.id}><dt>Training</dt><dd><a href="#/leben/training">{x.name}</a>, {x.uebungen.filter((u) => t.uebungen && u.id in t.uebungen).length} von {x.uebungen.length} Übungen</dd></div>)}
+          {essen.length > 0 && <div><dt>Essen</dt><dd>{essen.map(([m, g], i) => <span key={m}>{i > 0 && ', '}{m}: <a href="#/leben/essen">{g}</a></span>)}</dd></div>}
+          {bald && <div><dt>Als Nächstes</dt><dd>{bald.t.titel}, {inTagen(heute, bald.datum)}</dd></div>}
+        </dl>
+        {e.wohnungUrl && <div className="reihe abstand"><a className="knopf" href={e.wohnungUrl} target="_blank" rel="noopener noreferrer"><House size={18} />Wohnung steuern</a></div>}
+      </Karte>}
 
       <Karte titel="Nächster Schritt" art="schritt" rechts={projekt && <a href={`#/projekt/${projekt.id}`}>{projekt.titel}</a>}>
         {schritt ? <>
@@ -130,6 +152,7 @@ export function Heute({ heute, stunde, fokus, oeffne }: { heute: Iso; stunde: nu
       <Karte titel="Schlaf" art="schlaf" rechts={form && <span className={`marke ${form === 'leicht' ? 'blau' : ''}`}>{form === 'leicht' ? 'Mach heute langsam' : 'Normaler Tag'}</span>}>
         <label className="schlaf-stunden"><input type="number" inputMode="decimal" min={0} max={16} step={0.5} value={t.schlafStunden ?? ''} placeholder="–" aria-label="Geschlafene Stunden" onChange={(ev) => setzeTag((x) => { if (ev.target.value === '') delete x.schlafStunden; else x.schlafStunden = Math.min(16, Math.max(0, Number(ev.target.value))); })} /><span>Stunden</span></label>
         <Regler label="Qualität" max={5} wert={t.schlafGuete} setze={(w) => setzeTag((x) => { x.schlafGuete = w; })} />
+        <SchlafBalken heute={heute} />
       </Karte>
 
       {!t.rau && <Karte titel="Gewohnheiten" art="gewohnheiten" rechts={<a href="#/leben">Bearbeiten</a>}>
@@ -137,7 +160,11 @@ export function Heute({ heute, stunde, fokus, oeffne }: { heute: Iso; stunde: nu
           : <Leer>Heute steht keine an. <a href="#/leben">Leg eine fest.</a></Leer>}
       </Karte>}
 
-      <Karte titel="Tagesnotiz" art="notiz">
+      {z.mittel.length > 0 && <Karte titel="Vitamine" art="vitamine" rechts={<a href="#/leben/vitamine">Bearbeiten</a>}><MittelKacheln heute={heute} /></Karte>}
+      {mitEiweiss && <Eiweiss heute={heute} />}
+      {!t.rau && <TechRadar />}
+
+      <Karte titel="Tagesnotiz" art={`notiz ${!t.rau && mitEiweiss === z.mittel.length > 0 ? 'breit' : ''}`}>
         <Feld mehrzeilig wert={t.notiz ?? ''} setze={(w) => setzeTag((x) => { x.notiz = w; })} label="Tagesnotiz" platzhalter="Geistesblitz, Ärger, Fundstück" />
         {t.notiz?.trim() && <button className="knopf text" onClick={() => { const text = t.notiz!.trim(); aendern((x) => { x.ideen.unshift({ id: r.neueId(), titel: text.split('\n')[0].slice(0, 80), kategorie: 'Sonstiges', notiz: text, naechster: '', nutzen: null, spass: null, aufwand: null, status: 'neu', erstellt: heute }); }); melde('Als Idee gespeichert'); }}>Als Idee speichern</button>}
       </Karte>

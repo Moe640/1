@@ -81,6 +81,9 @@ export interface Tag {
   stress?: number;
   bewegung?: boolean;
   gewohnheiten?: string[];
+  uebungen?: Record<string, number | null>; // gemachte Übungen, Wert = Gewicht in kg
+  mittel?: string[];
+  eiweiss?: number; // Gramm
   notiz?: string;
   rau?: boolean;
   verschoben?: number; // Aufgaben, die an diesem Tag geplant waren und weitergezogen sind
@@ -91,6 +94,26 @@ export interface Gewohnheit { id: string; name: string; tage: number[]; seit: Is
 export interface Hinweis { id: string; text: string; uhrzeit: string }
 
 export interface Woche { fokus?: string; nicht?: Notizpunkt[]; bewegt?: string; haengt?: string; schritt?: string }
+
+export type TerminArt = 'termin' | 'frist' | 'geburtstag' | 'frei';
+export const TERMIN_ART: Record<TerminArt, string> = { termin: 'Termin', frist: 'Frist', geburtstag: 'Geburtstag', frei: 'Frei' };
+export interface Termin {
+  id: string; titel: string; datum: Iso;
+  bis: Iso | null; // letzter Tag bei mehrtägigen Terminen
+  zeit: string; // "20:00", leer = ganztägig
+  art: TerminArt; jaehrlich: boolean; notiz: string;
+}
+export interface Uebung { id: string; name: string; umfang: string } // umfang: "3 × 8 bis 12"
+export interface Training { id: string; name: string; tage: number[]; uebungen: Uebung[] }
+export type Wann = 'morgens' | 'mittags' | 'abends' | 'training';
+export const WANN: Record<Wann, string> = { morgens: 'Morgens', mittags: 'Mittags', abends: 'Abends', training: 'Beim Training' };
+export interface Mittel { id: string; name: string; menge: string; wann: Wann }
+/** Zutaten stehen zeilenweise als Text ("400 g Reis"), daraus entsteht die Einkaufsliste. */
+export interface Rezept { id: string; name: string; portionen: number; minuten: number | null; zutaten: string; schritte: string }
+export const MAHLZEITEN = { frueh: 'Frühstück', mittag: 'Mittag', abend: 'Abend' } as const;
+export type Mahlzeit = keyof typeof MAHLZEITEN;
+export interface Kauf { id: string; text: string; da: boolean }
+export interface Monatsplan { fokus?: string; projektId?: string | null }
 
 export interface Meilenstein { id: string; text: string; fertig: boolean }
 export interface Ziel {
@@ -130,6 +153,9 @@ export interface Einstellungen {
   privatWerte: boolean; // Stimmung/Stress anzeigen
   fokusProjekt: string | null;
   letzteSicherung: Iso | null;
+  eiweissZiel: number; // Gramm am Tag, 0 = kein Ziel
+  aussehen: 'glas' | 'nacht';
+  wohnungUrl: string; // Adresse der Haussteuerung, leer = noch keine
 }
 
 export interface Zustand {
@@ -147,6 +173,15 @@ export interface Zustand {
   hinweise: Hinweis[];
   ziele: Ziel[];
   quartale: Record<string, { fokus?: string; rueckblick?: string }>; // Schlüssel "2027-Q1"
+  termine: Termin[];
+  monate: Record<string, Monatsplan>; // Schlüssel "2027-03"
+  rhythmus: Record<string, string>; // Schlüssel 1 = Mo … 7 = So
+  trainings: Training[];
+  mittel: Mittel[]; // Vitamine und Nahrungsergänzung
+  rezepte: Rezept[];
+  essensplan: Record<string, string>; // "A1-abend" (Woche A, Montag) → Rezept-Id
+  einkauf: Kauf[]; // selbst ergänzt
+  eingekauft: Record<string, string[]>; // abgehakte Zutaten je Woche
   ideen: Idee[];
   gemerkt: Gemerkt[];
   ausgabe: { stand: Iso | null; artikel: Artikel[] } | null; // eingelesene deutsche Ausgabe
@@ -155,7 +190,7 @@ export interface Zustand {
 
 export const leer = (): Zustand => ({
   version: 1,
-  einstellungen: { name: '', wasserZiel: 8, bewegungsZiel: '', privatWerte: false, fokusProjekt: null, letzteSicherung: null },
+  einstellungen: { name: '', wasserZiel: 8, bewegungsZiel: '', privatWerte: false, fokusProjekt: null, letzteSicherung: null, eiweissZiel: 0, aussehen: 'glas', wohnungUrl: '' },
   aufgaben: [], projekte: [], teile: [], drucke: [], tests: [], zeiten: [],
-  tage: {}, wochen: {}, gewohnheiten: [], hinweise: [], ziele: [], quartale: {}, ideen: [], gemerkt: [], ausgabe: null, klaenge: [],
+  tage: {}, wochen: {}, gewohnheiten: [], hinweise: [], ziele: [], quartale: {}, termine: [], monate: {}, rhythmus: {}, trainings: [], mittel: [], rezepte: [], essensplan: {}, einkauf: [], eingekauft: {}, ideen: [], gemerkt: [], ausgabe: null, klaenge: [],
 });
