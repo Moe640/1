@@ -36,6 +36,24 @@ Unter **Einstellungen → Sicherung** lädst du alles als JSON-Datei herunter un
 - GitHub hält tägliche Abläufe in öffentlichen Repos nach 60 Tagen ohne Änderung an. Unter **Actions** lassen sie sich wieder einschalten.
 - Der Synthesizer verstummt, sobald du seine Seite verlässt. Eigene Klänge stecken mit in der Sicherung, aufnehmen kann er nicht.
 
+## Lernwerkstatt „Claude beherrschen“
+
+Ein eigener, interaktiver Lernplan auf Deutsch: 16 Stufen von der Orientierung bis zum Produktionsbetrieb, unabhängig vom Dashboard.
+
+**Öffnen:** <https://moe640.github.io/1/lernwerkstatt/> oder die Datei `public/lernwerkstatt/index.html` per Doppelklick. Keine Installation, keine Netzverbindung nötig.
+
+| Reiter | Inhalt |
+| --- | --- |
+| Start | Gesamtfortschritt, nächste Stufe, drei sofortige Arbeitsschritte, die 80-%-Liste, Modellübersicht |
+| Stufen | 16 Lernstufen mit Zielen, Begriffen, Aufgaben, Doku-Links, typischen Fehlern, Risiken, Selbsttest |
+| Projekte | 11 Praxisprojekte, jeweils mit ausdrücklichem Nicht-Umfang und Abnahmekriterium |
+| Plan | Drei Zeitpläne (Intensiv / Normal / Entspannt) und der geschätzte Gesamtaufwand |
+| Tabelle | Fortschrittsübersicht, Export, Druckansicht, Zurücksetzen |
+
+Angehakte Aufgaben, Kompetenzstufen und Notizen liegen nur in diesem Browser (`window.storage`, sonst `localStorage`). Für einen Gerätewechsel gibt es im Reiter „Tabelle“ einen JSON-Export. In der Sicherung des Dashboards stecken sie nicht.
+
+Modellnamen, Preise und Beta-Funktionen entsprechen dem Recherchestand **6. August 2026**. Verbindlich ist immer die offizielle Dokumentation unter <https://platform.claude.com/docs/de/intro>.
+
 ## Entwickeln
 
 ```sh

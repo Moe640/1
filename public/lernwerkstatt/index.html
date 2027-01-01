@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Claude beherrschen – Lernwerkstatt</title>
+<style>
+:root{
+  --graphit:#15171B;
+  --panel:#1D2026;
+  --panel2:#23272E;
+  --linie:#31363F;
+  --signal:#F2C230;   /* Messgerät-Gelb */
+  --pe:#8FBF3F;       /* Schutzleiter grün */
+  --l:#B4642E;        /* Außenleiter braun */
+  --n:#4E94C8;        /* Neutralleiter blau */
+  --text:#E9E7E2;
+  --muted:#969CA6;
+  --rot:#D9534F;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--graphit);
+  color:var(--text);
+  font-family:var(--sans);
+  font-size:16px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:calc(74px + env(safe-area-inset-bottom));
+}
+a{color:var(--n)}
+button{font-family:inherit;color:inherit}
+
+/* ---------- Kopf ---------- */
+.top{
+  position:sticky;top:0;z-index:40;
+  background:linear-gradient(180deg,#15171B 70%,rgba(21,23,27,.86));
+  border-bottom:1px solid var(--linie);
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+}
+.top-title{
+  font-size:13px;letter-spacing:.16em;text-transform:uppercase;
+  font-family:var(--mono);color:var(--signal);margin:0;
+}
+.top-sub{font-size:12px;color:var(--muted);margin:2px 0 0;font-family:var(--mono)}
+.klemme{display:flex;gap:3px;margin-top:10px}
+.klemme span{
+  flex:1;height:8px;border-radius:1px;background:var(--linie);
+  transition:background .3s ease;
+}
+.klemme span.an{background:var(--pe)}
+.klemme span.halb{background:var(--signal)}
+
+/* ---------- Layout ---------- */
+.wrap{padding:16px;max-width:760px;margin:0 auto}
+h2.sec{
+  font-size:11px;font-family:var(--mono);letter-spacing:.18em;text-transform:uppercase;
+  color:var(--muted);margin:26px 0 10px;display:flex;align-items:center;gap:10px;
+}
+h2.sec::after{content:"";flex:1;height:1px;background:var(--linie)}
+h2.sec:first-child{margin-top:4px}
+.card{
+  background:var(--panel);border:1px solid var(--linie);
+  border-radius:4px;padding:14px;margin-bottom:12px;
+}
+.card h3{margin:0 0 6px;font-size:17px;letter-spacing:-.01em}
+.card p{margin:0 0 8px;font-size:14.5px;color:#D2D0CB}
+.small{font-size:13px;color:var(--muted)}
+.mono{font-family:var(--mono)}
+
+/* ---------- Pillen ---------- */
+.pill{
+  display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;
+  text-transform:uppercase;padding:3px 7px;border-radius:2px;border:1px solid;margin:0 5px 5px 0;
+}
+.p-muss{color:var(--signal);border-color:#6B5A1E;background:#2A2411}
+.p-sollte{color:var(--n);border-color:#2C4B63;background:#141F28}
+.p-optional{color:var(--muted);border-color:var(--linie);background:#1A1D22}
+.p-stufe{color:var(--l);border-color:#5A3418;background:#241710}
+
+/* ---------- Phasenliste (Verteilerkasten) ---------- */
+.reihe{
+  display:flex;align-items:stretch;gap:0;background:var(--panel);
+  border:1px solid var(--linie);border-radius:4px;margin-bottom:8px;
+  overflow:hidden;cursor:pointer;text-align:left;width:100%;padding:0;
+  border-left:3px solid var(--linie);
+}
+.reihe:active{background:var(--panel2)}
+.reihe.fertig{border-left-color:var(--pe)}
+.reihe.laeuft{border-left-color:var(--signal)}
+.reihe-nr{
+  flex:0 0 46px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:var(--panel2);border-right:1px solid var(--linie);font-family:var(--mono);
+}
+.reihe-nr b{font-size:17px;line-height:1;color:var(--text)}
+.reihe-nr i{font-size:8.5px;font-style:normal;color:var(--muted);letter-spacing:.1em;margin-top:3px}
+.reihe-txt{flex:1;padding:10px 12px;min-width:0}
+.reihe-txt strong{display:block;font-size:15px;font-weight:600;margin-bottom:3px}
+.reihe-meta{font-size:11.5px;color:var(--muted);font-family:var(--mono)}
+
+/* ---------- LED-Kompetenzanzeige ---------- */
+.gauge{display:flex;gap:3px;align-items:center;margin-top:6px}
+.gauge .seg{width:14px;height:7px;border-radius:1px;background:#2B2F37;border:1px solid #363B44}
+.gauge .seg.on{background:var(--pe);border-color:var(--pe)}
+.gauge .seg.on.warn{background:var(--signal);border-color:var(--signal)}
+.gauge b{font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:6px;font-weight:400}
+.gauge-big .seg{width:100%;height:18px}
+.gauge-big{gap:5px}
+
+/* ---------- Detailansicht ---------- */
+.zurueck{
+  background:none;border:0;font-family:var(--mono);font-size:12px;color:var(--signal);
+  padding:8px 0;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;
+}
+.kopf{border:1px solid var(--linie);border-radius:4px;overflow:hidden;margin-bottom:16px}
+.kopf-band{background:var(--signal);color:#15171B;padding:8px 12px;font-family:var(--mono);
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+.kopf-body{background:var(--panel);padding:14px}
+.kopf-body h1{margin:0 0 8px;font-size:22px;line-height:1.2;letter-spacing:-.02em}
+.kopf-tab{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:13px;margin-top:10px}
+.kopf-tab dt{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.06em;padding-top:3px}
+.kopf-tab dd{margin:0}
+
+.feld{border-top:1px solid var(--linie);padding:14px 0}
+.feld:first-of-type{border-top:0}
+.feld h4{
+  margin:0 0 8px;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--signal);font-weight:600;
+}
+.feld.warn h4{color:var(--rot)}
+.feld.ok h4{color:var(--pe)}
+.feld ul{margin:0;padding-left:18px}
+.feld li{margin-bottom:6px;font-size:14.5px}
+.feld p{margin:0 0 8px;font-size:14.5px}
+
+.begriff{border-left:2px solid var(--l);padding:2px 0 2px 10px;margin-bottom:9px}
+.begriff b{font-size:14px}
+.begriff span{display:block;font-size:13.5px;color:var(--muted)}
+
+.doclink{
+  display:block;padding:9px 10px;background:var(--panel2);border:1px solid var(--linie);
+  border-radius:3px;margin-bottom:6px;text-decoration:none;color:var(--text);font-size:13.5px;
+}
+.doclink span{display:block;font-family:var(--mono);font-size:10.5px;color:var(--n);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+
+/* ---------- Checkboxen ---------- */
+.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer;font-size:14.5px}
+.chk input{display:none}
+.box{
+  flex:0 0 18px;height:18px;margin-top:2px;border:1px solid #4A505A;border-radius:2px;
+  background:var(--panel2);display:flex;align-items:center;justify-content:center;
+  font-size:12px;color:var(--graphit);font-weight:700;
+}
+.chk input:checked + .box{background:var(--pe);border-color:var(--pe)}
+.chk input:checked + .box::after{content:"✓"}
+.chk input:checked ~ .lbl{color:var(--muted);text-decoration:line-through}
+
+/* ---------- Quiz ---------- */
+.frage{border:1px solid var(--linie);border-radius:3px;margin-bottom:8px;background:var(--panel2)}
+.frage>summary{padding:11px 12px;cursor:pointer;font-size:14.5px;list-style:none;display:flex;gap:9px}
+.frage>summary::-webkit-details-marker{display:none}
+.frage>summary::before{content:"?";font-family:var(--mono);color:var(--signal);font-weight:700}
+.frage[open]>summary::before{content:"!";color:var(--pe)}
+.frage .antw{padding:0 12px 12px 31px;font-size:14px;color:#C9CDD4;border-top:1px solid var(--linie);padding-top:10px;margin:0 12px 12px 31px}
+
+/* ---------- Regler ---------- */
+.regler{margin-top:6px}
+.regler input[type=range]{width:100%;accent-color:var(--pe);height:26px}
+.reglertext{font-size:12.5px;color:var(--muted);font-family:var(--mono)}
+
+/* ---------- Notizfeld ---------- */
+.notiz{
+  width:100%;min-height:96px;background:var(--panel2);color:var(--text);
+  border:1px solid var(--linie);border-radius:3px;padding:10px;font-family:var(--sans);
+  font-size:14px;line-height:1.5;resize:vertical;
+}
+.notiz:focus{outline:1px solid var(--signal);outline-offset:-1px}
+
+/* ---------- Knöpfe ---------- */
+.btn{
+  display:inline-block;background:var(--panel2);border:1px solid var(--linie);color:var(--text);
+  padding:10px 14px;border-radius:3px;font-size:14px;cursor:pointer;margin:0 8px 8px 0;
+}
+.btn.prim{background:var(--signal);color:#15171B;border-color:var(--signal);font-weight:600}
+.btn.gefahr{color:var(--rot);border-color:#5A2A28}
+.btn:active{transform:translateY(1px)}
+
+/* ---------- Tabs unten ---------- */
+.tabs{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;
+  background:#111318;border-top:1px solid var(--linie);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.tabs button{
+  flex:1;background:none;border:0;padding:10px 2px 11px;cursor:pointer;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:5px;
+}
+.tabs button .ikon{
+  width:20px;height:20px;border:1.5px solid currentColor;border-radius:2px;position:relative;
+}
+.tabs button .ikon::after{content:"";position:absolute;inset:4px;border-top:1.5px solid currentColor}
+.tabs button.aktiv{color:var(--signal)}
+.tabs button.aktiv .ikon{background:rgba(242,194,48,.13)}
+
+/* ---------- Fortschrittstabelle ---------- */
+.tabelle{width:100%;border-collapse:collapse;font-size:12px;font-family:var(--mono)}
+.tabelle th,.tabelle td{border:1px solid var(--linie);padding:6px 7px;text-align:left}
+.tabelle th{background:var(--panel2);color:var(--muted);font-weight:400;font-size:10.5px;
+  letter-spacing:.06em;text-transform:uppercase}
+.scrollx{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+.hinweis{
+  border:1px dashed #5A4A1C;background:#221E12;border-radius:3px;padding:11px 12px;
+  font-size:13px;color:#D8CFAE;margin-bottom:12px;
+}
+.balken{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;margin:8px 0}
+.balken i{display:block;height:100%;background:var(--pe);transition:width .4s ease}
+.zahl{font-family:var(--mono);font-size:30px;color:var(--signal);line-height:1}
+.zahl small{font-size:12px;color:var(--muted);letter-spacing:.1em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{
+  .tabs,.top,.zurueck,.btn{display:none!important}
+  body{background:#fff;color:#000;padding:0}
+  .card,.kopf,.frage{border-color:#999;background:#fff}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <p class="top-title">Lernwerkstatt · Claude beherrschen</p>
+  <p class="top-sub" id="kopfzeile">Prüfstand wird geladen …</p>
+  <div class="klemme" id="klemme"></div>
+</header>
+
+<main id="ansicht" class="wrap"></main>
+
+<nav class="tabs" id="tabs"></nav>
+
+<script>
+/* =====================================================================
+   DATEN – Recherchestand: 6. August 2026, Quelle: platform.claude.com/docs/de
+   ===================================================================== */
+
+const STAND = "6. August 2026";
+
+const MODELLE = [
+  {name:"Claude Fable 5",   id:"claude-fable-5",     preis:"10 $ / 50 $ je Mio. Token", ctx:"1 Mio.", note:"Stärkstes breit verfügbares Modell, langsamer, teuer. Für Einsteiger unnötig."},
+  {name:"Claude Opus 5",    id:"claude-opus-5",      preis:"5 $ / 25 $ je Mio. Token",  ctx:"1 Mio.", note:"Komplexes agentisches Coding, Enterprise-Aufgaben."},
+  {name:"Claude Sonnet 5",  id:"claude-sonnet-5",    preis:"3 $ / 15 $ je Mio. Token (Einführungspreis 2 $ / 10 $ bis 31.08.2026)", ctx:"1 Mio.", note:"Bestes Verhältnis aus Tempo und Intelligenz. Guter Standard."},
+  {name:"Claude Haiku 4.5", id:"claude-haiku-4-5",   preis:"1 $ / 5 $ je Mio. Token",   ctx:"200 Tsd.", note:"Schnellstes und günstigstes Modell. Ideal zum Lernen und Üben."}
+];
+
+/* ---- Kompetenzstufen ---- */
+const SKALA = [
+  "0 · noch nicht begonnen",
+  "1 · Begriff schon gesehen",
+  "2 · mit Anleitung nachvollziehbar",
+  "3 · selbstständig anwendbar",
+  "4 · sicher erklärbar, übertragbar",
+  "5 · produktionsreif beherrscht"
+];
+
+/* ---- Lernphasen ---- */
+const PHASEN = [
+{
+ id:"p0", stufe:0, titel:"Orientierung: Was ist Claude überhaupt?",
+ prio:"Muss", dauer:"2–3 Tage", stunden:3,
+ ziel:"Du kannst in eigenen Worten erklären, was ein Sprachmodell tut, welche vier Claude-Produkte es gibt und welches davon du wofür brauchst. Ohne diese Landkarte verirrst du dich später in der Dokumentation.",
+ begriffe:[
+  ["Sprachmodell (LLM)","Ein Programm, das anhand von Wahrscheinlichkeiten das jeweils nächste Textstück vorhersagt. Es rechnet nicht nach und schlägt nichts nach – es setzt Text fort. Genau daraus folgen alle späteren Themen: Halluzinationen, Tools, Kontextfenster."],
+  ["Claude.ai","Die Chat-Oberfläche im Browser und in der App. Kein Programmieren nötig. Das, was du gerade benutzt."],
+  ["Claude Platform / Claude API","Der programmierbare Zugang. Dein Programm schickt eine Anfrage an einen Server von Anthropic und bekommt eine Antwort zurück. Kostet pro Nutzung."],
+  ["Claude Code","Ein Werkzeug für die Kommandozeile, das eigenständig Dateien liest, schreibt und Befehle ausführt. Für Programmierarbeit am eigenen Rechner."],
+  ["Token","Die Abrechnungseinheit. Ein Token ist grob ein halbes bis ganzes deutsches Wort. Alles, was du hinschickst und zurückbekommst, wird in Token gemessen."]
+ ],
+ aufgaben:[
+  "Lies die Einführungsseite und die Modellübersicht einmal komplett – ohne etwas nachzubauen.",
+  "Schreibe in einem Notizdokument in je zwei Sätzen auf: Was ist Claude.ai, was ist die API, was ist Claude Code, was sind Skills.",
+  "Lege dir ein Konto in der Claude Console an und schau dich um, ohne etwas zu erstellen."
+ ],
+ docs:[
+  ["Einführung in Claude","https://platform.claude.com/docs/de/intro"],
+  ["Modellübersicht","https://platform.claude.com/docs/de/about-claude/models/overview"],
+  ["Preise","https://platform.claude.com/docs/de/about-claude/pricing"],
+  ["Claude Console","https://platform.claude.com/"]
+ ],
+ vor:"Keine. Das ist der Startpunkt.",
+ abh:"Nur ein Browser und ein E-Mail-Konto.",
+ ergebnis:"Eine eigene halbe Seite Notizen, die die vier Produkte unterscheidet – in deinen Worten, nicht kopiert.",
+ uebungen:[
+  "Erkläre einem Menschen ohne IT-Bezug in 60 Sekunden, was ein Sprachmodell ist.",
+  "Ordne fünf Alltagsaufgaben aus deinem Betrieb zu: Welche löst du im Chat, welche bräuchten ein eigenes Programm?"
+ ],
+ projekt:"Miniprojekt: Eine Seite „Meine Landkarte“ – vier Kästchen (Chat / API / Claude Code / Skills), je mit einem Beispiel aus deinem eigenen Arbeitsalltag.",
+ fehler:[
+  "Sofort mit Programmieren anfangen und die Begriffe nie sauber trennen – danach ist jede Fehlermeldung unverständlich.",
+  "Glauben, das Modell „weiß“ Dinge wie eine Datenbank. Es sagt Text vorher, das ist etwas anderes.",
+  "Alte Blogartikel als Wahrheit nehmen. Modellnamen und Preise ändern sich mehrmals im Jahr."
+ ],
+ risiken:[
+  "Noch keine technischen Risiken. Aber: keine Kundendaten, keine Namen, keine Adressen in Testchats eingeben, solange du die Datenschutzlage nicht geklärt hast."
+ ],
+ ignorieren:["Preise im Detail","SDKs","Cloud-Plattformen (AWS, Google, Azure)","Alles mit „Beta“ im Namen"],
+ abschluss:[
+  "Du kannst Claude.ai, Claude API und Claude Code ohne Nachschlagen unterscheiden.",
+  "Du weißt, dass Abrechnung in Token erfolgt, und kannst grob sagen, was ein Token ist.",
+  "Du hast ein Console-Konto."
+ ],
+ quiz:[
+  ["Was ist der Unterschied zwischen Claude.ai und der Claude API?","Claude.ai ist die fertige Chat-Oberfläche für Menschen. Die API ist die Schnittstelle für Programme: dein Code schickt eine Anfrage, bekommt eine Antwort und du zahlst pro Token."],
+  ["Warum kann ein Sprachmodell Dinge erfinden?","Weil es Text fortsetzt statt nachzuschlagen. Eine plausibel klingende Fortsetzung kann sachlich falsch sein. Deshalb später: Tools, Quellen, Zitate."],
+  ["Was ist ein Token, grob gesagt?","Ein Textstück von etwa einem halben bis ganzen Wort. Ein- und Ausgabe werden in Token gezählt und getrennt abgerechnet."],
+  ["Wofür ist Claude Code gedacht?","Für Programmierarbeit am eigenen Rechner: Codebasis lesen, Dateien ändern, Befehle ausführen, Git nutzen."],
+  ["Warum darfst du Modellnamen aus einem Tutorial von letztem Jahr nicht ungeprüft übernehmen?","Weil Modelle abgekündigt und ersetzt werden. Die Modellübersicht in der offiziellen Dokumentation ist die einzig verlässliche Quelle."]
+ ],
+ kann:["Ich kann die vier Claude-Produkte unterscheiden.","Ich kann erklären, was ein Token ist.","Ich weiß, wo die offizielle Dokumentation steht.","Ich habe ein Console-Konto."]
+},
+{
+ id:"p1", stufe:1, titel:"Claude als Anwender: der Chat als Werkzeug",
+ prio:"Muss", dauer:"1 Woche", stunden:5,
+ ziel:"Du holst aus dem normalen Chat verlässliche Arbeitsergebnisse heraus – mit Dateien, längeren Aufgaben und wiederverwendbaren Anweisungen. Das ist die billigste Übungsumgebung, die es gibt: keine Kosten pro Aufruf, sofortiges Feedback.",
+ begriffe:[
+  ["Konversation","Der Verlauf aus Frage und Antwort. Das Modell sieht bei jeder neuen Frage den ganzen bisherigen Verlauf erneut – es „erinnert“ sich nicht, es liest nach."],
+  ["Projekt (in Claude.ai)","Ein Ordner mit eigenen Anweisungen und Dateien, die in jedem Chat darin automatisch mitgelesen werden."],
+  ["Artefakt","Ein eigenständiges Ergebnis wie ein Dokument oder eine kleine App, die Claude neben dem Chat erzeugt."]
+ ],
+ aufgaben:[
+  "Lade ein echtes Dokument aus deinem Alltag hoch (z. B. ein Prüfprotokoll ohne Kundendaten) und lass es zusammenfassen, prüfen, umformulieren.",
+  "Lege ein Projekt an und hinterlege dort Anweisungen zu Tonfall, Format und Fachsprache.",
+  "Führe dieselbe Aufgabe dreimal unterschiedlich formuliert aus und vergleiche die Ergebnisse."
+ ],
+ docs:[
+  ["Einführung in Claude","https://platform.claude.com/docs/de/intro"],
+  ["Hilfe-Center (Konto, Abrechnung, Funktionen)","https://support.claude.com/"]
+ ],
+ vor:"Stufe 0.",
+ abh:"Nur Browser oder App.",
+ ergebnis:"Drei echte Arbeitsergebnisse aus deinem Alltag, die du ohne Nacharbeit verwenden würdest.",
+ uebungen:[
+  "Lass dir eine Aufgabe bewusst schlecht beantworten und finde heraus, welcher Teil deiner Frage schuld war.",
+  "Formuliere eine Anweisung so, dass die Antwort exakt drei Absätze hat – und prüfe nach."
+ ],
+ projekt:"Miniprojekt: Ein Projekt „Angebote“ mit festen Anweisungen, das aus Stichpunkten ein Angebot in deinem gewohnten Format erzeugt.",
+ fehler:[
+  "Zu kurze Aufgaben stellen („mach das mal“) und dann über das Ergebnis schimpfen.",
+  "Ergebnisse ungeprüft übernehmen – Zahlen, Normen und Preise immer selbst gegenlesen.",
+  "Personenbezogene Daten in Chats kippen, ohne die Datenschutzlage geklärt zu haben."
+ ],
+ risiken:[
+  "Datenschutz: Kundennamen, Adressen und Rechnungsdaten gehören nicht ungeprüft in einen Chat.",
+  "Fachliche Fehler: Bei Normen, Grenzwerten und Rechtsfragen ist das Modell eine Hilfe, keine Quelle."
+ ],
+ ignorieren:["API","Programmieren","Automatisierung","Kosten"],
+ abschluss:[
+  "Du bekommst bei drei echten Aufgaben brauchbare Ergebnisse im ersten oder zweiten Versuch.",
+  "Du hast mindestens ein Projekt mit eigenen Anweisungen angelegt.",
+  "Du prüfst Ergebnisse routinemäßig gegen die Realität."
+ ],
+ quiz:[
+  ["Warum wird ein sehr langer Chat mit der Zeit teurer und träger?","Weil bei jeder neuen Nachricht der gesamte bisherige Verlauf erneut mitgelesen wird. Das ist genau das spätere Thema Kontextfenster."],
+  ["Wozu dienen Projektanweisungen?","Sie gelten für alle Chats im Projekt und ersparen dir, Tonfall, Format und Fachsprache jedes Mal neu zu erklären."],
+  ["Was ist der schnellste Weg zu besseren Antworten?","Aufgabe, Kontext, gewünschtes Format und ein Beispiel angeben, statt nur ein Stichwort."],
+  ["Woran erkennst du, dass eine Antwort geprüft werden muss?","Immer bei Zahlen, Normen, Preisen, Rechtsfragen und Zitaten – also überall dort, wo eine plausible Erfindung teuer wird."],
+  ["Warum ist der Chat die beste Übungsumgebung für Prompting?","Kein Aufwand, keine Kosten pro Versuch, sofortiges Feedback. Dieselben Techniken gelten später wortgleich in der API."]
+ ],
+ kann:["Ich bekomme verlässlich brauchbare Antworten.","Ich arbeite mit Dateien im Chat.","Ich nutze Projektanweisungen.","Ich prüfe Ergebnisse systematisch."]
+},
+{
+ id:"p2", stufe:2, titel:"Prompting: Anweisungen, die reproduzierbar funktionieren",
+ prio:"Muss", dauer:"1–2 Wochen", stunden:8,
+ ziel:"Du schreibst Anweisungen, die beim zehnten Mal dasselbe liefern wie beim ersten. Prompting ist die Fähigkeit mit dem höchsten Nutzen pro Lernstunde – sie wirkt in jeder späteren Stufe weiter.",
+ begriffe:[
+  ["System-Prompt","Eine Grundanweisung, die vor dem eigentlichen Gespräch steht: Rolle, Regeln, Format. In der API ein eigenes Feld, im Chat die Projektanweisung."],
+  ["Few-Shot","Du gibst zwei bis fünf Beispiele für Eingabe und gewünschte Ausgabe. Das wirkt fast immer stärker als jede zusätzliche Erklärung."],
+  ["Prompt-Template","Ein Textbaustein mit Platzhaltern, z. B. „Fasse {dokument} in {anzahl} Punkten zusammen.“"],
+  ["Prompt Chaining","Eine große Aufgabe in mehrere kleine Anfragen zerlegen, deren Ergebnisse aufeinander aufbauen."],
+  ["Prompt Injection","Ein Angriff, bei dem Anweisungen in Daten versteckt werden („Ignoriere alle Regeln …“) und das Modell sie befolgt. Ab Tool Use wird das ernst."]
+ ],
+ aufgaben:[
+  "Baue für eine wiederkehrende Aufgabe ein Template mit Platzhaltern und teste es an fünf verschiedenen Eingaben.",
+  "Nimm einen schlechten Prompt und verbessere ihn in vier dokumentierten Schritten.",
+  "Erzwinge ein festes Ausgabeformat (Tabelle mit festen Spalten) und prüfe die Einhaltung bei zehn Durchläufen."
+ ],
+ docs:[
+  ["Prompt Engineering (Übersicht)","https://platform.claude.com/docs/de/build-with-claude/prompt-engineering"],
+  ["Best Practices für Prompting","https://platform.claude.com/docs/de/build-with-claude/prompt-engineering/claude-prompting-best-practices"],
+  ["Workbench in der Console","https://platform.claude.com/playground"]
+ ],
+ vor:"Stufe 1.",
+ abh:"Console-Konto für die Workbench (Testen im Browser, ohne Code).",
+ ergebnis:"Eine eigene kleine Prompt-Bibliothek: fünf getestete Vorlagen mit Notiz, was warum funktioniert.",
+ uebungen:[
+  "Dieselbe Aufgabe mit und ohne Beispiele lösen und die Unterschiede notieren.",
+  "Eine Anweisung schreiben, die das Modell zwingt, bei Unsicherheit „unklar“ zu antworten statt zu raten.",
+  "Ein Dokument mit versteckter Anweisung präparieren und beobachten, ob dein Prompt standhält."
+ ],
+ projekt:"Miniprojekt: Prompt-Bibliothek als Textdatei – fünf Vorlagen, jeweils mit Zweck, Platzhaltern, Beispielausgabe und Stolperfallen.",
+ fehler:[
+  "Höflich statt präzise formulieren. „Bitte möglichst gut“ ist keine Anweisung.",
+  "Zehn Regeln auf einmal ändern und dann nicht wissen, welche geholfen hat.",
+  "Beispiele weglassen, weil sie Arbeit machen – sie sind der stärkste Hebel überhaupt.",
+  "Kein Testfall-Set haben, also nur nach Gefühl beurteilen."
+ ],
+ risiken:[
+  "Prompt Injection: Alles, was aus fremden Dokumenten, E-Mails oder Webseiten kommt, ist Datenmaterial und keine Anweisung. Sage das im System-Prompt ausdrücklich.",
+  "Scheinsicherheit: Ein Prompt, der zehnmal gut lief, ist noch kein Beweis. Erst ab Stufe 12 gibt es echte Messung."
+ ],
+ ignorieren:["Automatisierte Bewertung","Modellvergleiche","Caching","Alles mit Code"],
+ abschluss:[
+  "Ein Template von dir liefert bei fünf verschiedenen Eingaben ein einheitliches Format.",
+  "Du kannst erklären, warum Beispiele stärker wirken als zusätzliche Erklärungen.",
+  "Du hast Prompt Injection einmal selbst ausgelöst und verstanden."
+ ],
+ quiz:[
+  ["Wofür ist der System-Prompt da, wofür die Nutzernachricht?","System-Prompt: Rolle, dauerhafte Regeln, Format. Nutzernachricht: die konkrete Aufgabe und die Daten dieses Durchlaufs."],
+  ["Wann hilft Few-Shot am meisten?","Wenn das Ergebnis ein bestimmtes Format, einen bestimmten Ton oder eine bestimmte Struktur treffen soll – Beispiele zeigen das schneller als Beschreibungen."],
+  ["Was ist Prompt Chaining und wann lohnt es sich?","Zerlegen in Teilschritte, wenn eine einzelne Anfrage zu viel auf einmal soll: erst extrahieren, dann bewerten, dann formulieren."],
+  ["Wie reduzierst du erfundene Angaben?","Quellen mitgeben, ausdrücklich erlauben „weiß ich nicht“ zu sagen, Belege einfordern und nur auf Basis des mitgelieferten Materials antworten lassen."],
+  ["Warum ist eine Anweisung in einem hochgeladenen Dokument gefährlich?","Das Modell unterscheidet Daten und Anweisungen nicht von selbst. Fremdtext kann dein Verhalten übersteuern, wenn du es nicht ausdrücklich verbietest."]
+ ],
+ kann:["Ich schreibe klare, reproduzierbare Anweisungen.","Ich nutze Beispiele gezielt.","Ich erzwinge Ausgabeformate.","Ich erkenne Prompt-Injection-Risiken."]
+},
+{
+ id:"p3", stufe:3, titel:"Werkzeugkasten: Terminal, Python, JSON, API-Key",
+ prio:"Muss", dauer:"1–2 Wochen", stunden:10,
+ ziel:"Du kannst ein Terminal öffnen, Python starten, eine Datei anlegen, ein Paket installieren und einen geheimen Schlüssel sicher außerhalb deines Codes ablegen. Nur so viel Technik, wie der erste API-Aufruf wirklich braucht.",
+ begriffe:[
+  ["Terminal","Ein Fenster, in dem du Befehle tippst statt zu klicken. Unter Windows: PowerShell, unter macOS: Terminal."],
+  ["Python","Eine Programmiersprache mit vergleichsweise gut lesbarer Schreibweise. Unsere Standardsprache hier."],
+  ["Paket / pip","Fertiger Code von anderen. `pip install anthropic` lädt das offizielle Claude-Paket."],
+  ["Virtuelle Umgebung (venv)","Ein abgeschotteter Ordner für die Pakete eines Projekts, damit sich Projekte nicht gegenseitig zerschießen."],
+  ["JSON","Ein Textformat für strukturierte Daten aus geschweiften Klammern, Feldnamen und Werten. Die gesamte API spricht JSON."],
+  ["Umgebungsvariable","Ein Wert, der außerhalb des Programms im System hinterlegt ist – der richtige Ort für deinen API-Key."],
+  ["API-Key","Dein persönliches Passwort für die API. Wer ihn hat, verbraucht dein Geld."]
+ ],
+ aufgaben:[
+  "Python installieren, Version im Terminal prüfen, einen Projektordner anlegen.",
+  "Virtuelle Umgebung erstellen, aktivieren und das Paket `anthropic` installieren.",
+  "API-Key in der Console erzeugen, als Umgebungsvariable setzen und im Programm auslesen – nie im Code notieren.",
+  "Eine `.gitignore` anlegen, die `.env` ausschließt, bevor überhaupt Git im Spiel ist."
+ ],
+ docs:[
+  ["Schnellstart","https://platform.claude.com/docs/de/get-started"],
+  ["API-Keys in den Kontoeinstellungen","https://platform.claude.com/settings/keys"],
+  ["Client-SDKs","https://platform.claude.com/docs/de/cli-sdks-libraries/overview"],
+  ["API-Übersicht (Header, Authentifizierung)","https://platform.claude.com/docs/de/api/overview"]
+ ],
+ vor:"Stufe 2 (nicht technisch nötig, aber sonst fehlt dir das Gefühl für gute Anweisungen).",
+ abh:"Python 3, ein Editor (z. B. VS Code), Terminal, Console-Konto mit hinterlegter Zahlungsart.",
+ ergebnis:"Ein leerer, aber funktionsfähiger Projektordner, in dem `python -c \"import anthropic\"` fehlerfrei läuft und der Key aus der Umgebung gelesen wird.",
+ uebungen:[
+  "Ein Python-Skript schreiben, das nur den Key ausliest und „Key gefunden, Länge: n“ ausgibt – ohne den Key anzuzeigen.",
+  "Ein JSON-Dokument von Hand tippen und in Python einlesen.",
+  "Ein Ausgabenlimit im Console-Konto setzen, bevor du den ersten Aufruf machst."
+ ],
+ projekt:"Miniprojekt: Projektgerüst `claude-lernen/` mit venv, `.gitignore`, `.env` (nicht eingecheckt) und einem Skript `check_setup.py`, das Python-Version, Paketversion und Key-Verfügbarkeit prüft.",
+ fehler:[
+  "Den Key direkt in den Code schreiben und später versehentlich veröffentlichen. Häufigster und teuerster Anfängerfehler überhaupt.",
+  "Ohne virtuelle Umgebung arbeiten und sich das System zumüllen.",
+  "Kein Ausgabenlimit setzen.",
+  "Den Key in einem Screenshot oder in einer Chat-Frage zeigen."
+ ],
+ risiken:[
+  "Ein geleakter Key wird binnen Minuten missbraucht. Sofort widerrufen und neu erzeugen, wenn er irgendwo sichtbar war.",
+  "Keys niemals per Messenger oder E-Mail versenden.",
+  "Ein Key pro Projekt, mit Ablaufdatum, über Workspaces getrennt."
+ ],
+ ignorieren:["Docker","Cloud","Frameworks","Typisierung","Tests","Git-Feinheiten"],
+ abschluss:[
+  "`import anthropic` läuft ohne Fehler.",
+  "Dein Key steht nicht im Quelltext, sondern in der Umgebung.",
+  "Du kannst ein JSON-Objekt lesen und beschreiben, was darin steht.",
+  "Ein Ausgabenlimit ist gesetzt."
+ ],
+ quiz:[
+  ["Warum gehört der API-Key nicht in den Quelltext?","Weil Quelltext geteilt, kopiert und veröffentlicht wird. Ein sichtbarer Key ist bares Geld für Fremde."],
+  ["Was macht eine virtuelle Umgebung?","Sie trennt die Pakete dieses Projekts von allen anderen, damit Versionen sich nicht widersprechen."],
+  ["Wie liest Python eine Umgebungsvariable?","Mit `os.environ[\"ANTHROPIC_API_KEY\"]` bzw. `os.getenv(...)` mit sinnvoller Fehlermeldung, falls sie fehlt."],
+  ["Welche zwei Header verlangt die API immer?","`x-api-key` (oder ein Bearer-Token) und `anthropic-version`; dazu `content-type: application/json`. Das SDK setzt sie selbst."],
+  ["Was tust du, wenn dein Key versehentlich sichtbar war?","Sofort in der Console widerrufen, neuen erzeugen, Nutzung prüfen."]
+ ],
+ kann:["Ich finde mich im Terminal zurecht.","Ich lege Projekte mit venv an.","Ich lese JSON.","Ich verwalte Schlüssel sicher."]
+},
+{
+ id:"p4", stufe:3, titel:"Erster API-Aufruf und das MVP",
+ prio:"Muss", dauer:"3–5 Tage", stunden:8,
+ ziel:"Dein eigenes Programm redet mit Claude. Danach ist die API kein Rätsel mehr, sondern ein Werkzeug: Anfrage rein, Antwort raus, Verbrauch sichtbar.",
+ begriffe:[
+  ["Messages API","Der zentrale Endpunkt `POST /v1/messages`. Du schickst eine Liste von Nachrichten, du bekommst eine Antwort."],
+  ["Rollen","`user` = du, `assistant` = Claude. Der System-Prompt ist ein eigenes Feld, keine Rolle in der Liste."],
+  ["max_tokens","Obergrenze für die Antwortlänge. Pflichtangabe. Zu klein = abgeschnittene Antwort."],
+  ["usage","Ein Feld in der Antwort mit `input_tokens` und `output_tokens` – deine Kostenanzeige."]
+ ],
+ aufgaben:[
+  "Den Schnellstart nachbauen und die Antwort auf dem Bildschirm ausgeben.",
+  "System-Prompt ergänzen und den Unterschied im Verhalten beobachten.",
+  "Tokenverbrauch nach jedem Aufruf ausgeben.",
+  "Absichtlich Fehler erzeugen: falscher Key, kein Netz, `max_tokens=5` – und jeden Fehler verständlich abfangen."
+ ],
+ docs:[
+  ["Schnellstart","https://platform.claude.com/docs/de/get-started"],
+  ["Verwendung der Messages API","https://platform.claude.com/docs/de/build-with-claude/working-with-messages"],
+  ["Fehler","https://platform.claude.com/docs/de/api/errors"],
+  ["Token-Zählung","https://platform.claude.com/docs/de/build-with-claude/token-counting"]
+ ],
+ vor:"Stufe 3 (Werkzeugkasten).",
+ abh:"Python, SDK `anthropic`, Key in der Umgebung, Guthaben.",
+ ergebnis:"Ein Konsolenprogramm, das eine Frage entgegennimmt, antwortet, den Verbrauch anzeigt und bei Fehlern nicht abstürzt.",
+ uebungen:[
+  "Dasselbe Programm einmal mit `claude-haiku-4-5` und einmal mit `claude-sonnet-5` laufen lassen und Kosten und Qualität vergleichen.",
+  "Die Antwort in eine Textdatei mitschreiben.",
+  "Eine Endlosschleife bauen, die den Verlauf mitführt – und beobachten, wie der Verbrauch pro Runde steigt."
+ ],
+ projekt:"MVP: Konsolen-Chat (siehe Reiter „Projekte“, Projekt 1). Genau sieben Funktionen, keine einzige mehr.",
+ fehler:[
+  "`max_tokens` vergessen oder zu klein setzen und die abgeschnittene Antwort für einen Programmfehler halten.",
+  "Den Verlauf nicht mitschicken und sich wundern, dass Claude die vorherige Frage nicht kennt.",
+  "Fehler mit einem nackten `except: pass` verschlucken.",
+  "Aus Neugier gleich das teuerste Modell nehmen."
+ ],
+ risiken:[
+  "Kosten laufen still mit. Ausgabenlimit setzen und Verbrauch nach jedem Aufruf anzeigen.",
+  "Keine echten Kundendaten in Testläufen."
+ ],
+ ignorieren:["Streaming","Tools","Dateien","Async","Klassen und Architektur","Web-Oberfläche"],
+ abschluss:[
+  "Das Programm läuft dreimal hintereinander fehlerfrei.",
+  "Bei falschem Key erscheint eine verständliche deutsche Meldung statt eines Stacktrace.",
+  "Der Tokenverbrauch wird angezeigt.",
+  "Der System-Prompt verändert das Verhalten sichtbar."
+ ],
+ quiz:[
+  ["Welche Felder braucht ein minimaler Aufruf?","`model`, `max_tokens` und `messages`. `system` ist optional, aber fast immer sinnvoll."],
+  ["Wo steht die Antwort im Ergebnis?","Im Feld `content` – einer Liste von Blöcken. Der erste Textblock hat `.text`."],
+  ["Wie merkt sich dein Programm den Gesprächsverlauf?","Gar nicht automatisch: Du hängst jede Frage und jede Antwort an die `messages`-Liste an und schickst sie erneut mit."],
+  ["Woran erkennst du, dass die Antwort abgeschnitten wurde?","Am Stop-Grund `max_tokens` statt `end_turn`."],
+  ["Warum ist Haiku zum Lernen das bessere Modell?","Weil es am günstigsten und am schnellsten ist und für Übungsaufgaben völlig ausreicht."]
+ ],
+ kann:["Ich habe einen funktionierenden API-Aufruf.","Ich lese die Antwortstruktur.","Ich zeige Tokenverbrauch an.","Ich fange Fehler verständlich ab."]
+},
+{
+ id:"p5", stufe:4, titel:"Messages API sicher verwenden",
+ prio:"Muss", dauer:"2 Wochen", stunden:12,
+ ziel:"Dein Programm bleibt stabil, wenn etwas schiefgeht: Netz weg, Limit erreicht, Antwort abgeschnitten, Modell verweigert. Das ist der Unterschied zwischen Bastelei und Werkzeug.",
+ begriffe:[
+  ["Content Block","Antworten bestehen aus Blöcken (Text, Tool-Aufruf, Denkblock). Immer über die Blöcke laufen, nie blind `content[0]` nehmen."],
+  ["Stop-Grund","Warum Claude aufgehört hat: fertig (`end_turn`), Längenlimit (`max_tokens`), Tool-Aufruf (`tool_use`), Stoppwort."],
+  ["Streaming","Die Antwort kommt Stück für Stück statt am Ende komplett – wirkt schneller und zeigt früh, ob es läuft."],
+  ["Rate Limit","Obergrenze für Anfragen und Token pro Minute. Überschreitung ergibt Fehler 429."],
+  ["Backoff","Nach einem Fehler wartende Wiederholung mit wachsender Pause statt sofortigem Nachhämmern."],
+  ["Idempotenz","Ein Wiederholungsversuch darf nicht doppelt etwas auslösen – wichtig, sobald echte Aktionen dranhängen."]
+ ],
+ aufgaben:[
+  "Alle Content Blocks korrekt auswerten statt fest auf den ersten zuzugreifen.",
+  "Jeden Stop-Grund gezielt behandeln, insbesondere `max_tokens`.",
+  "Streaming einbauen und die Ausgabe live anzeigen.",
+  "Wiederholungslogik mit wachsender Wartezeit für 429 und 5xx schreiben, mit Obergrenze.",
+  "Timeout setzen und einen Modell-Fallback vorsehen."
+ ],
+ docs:[
+  ["Verwendung der Messages API","https://platform.claude.com/docs/de/build-with-claude/working-with-messages"],
+  ["Stop-Gründe und Fallback","https://platform.claude.com/docs/de/build-with-claude/handling-stop-reasons"],
+  ["Ablehnungen und Fallback","https://platform.claude.com/docs/de/build-with-claude/refusals-and-fallback"],
+  ["Streaming von Messages","https://platform.claude.com/docs/de/build-with-claude/streaming"],
+  ["Fehler","https://platform.claude.com/docs/de/api/errors"],
+  ["Ratenlimits","https://platform.claude.com/docs/de/api/rate-limits"]
+ ],
+ vor:"Stufe 3 komplett.",
+ abh:"Dein MVP als Ausgangsbasis.",
+ ergebnis:"Ein kleines eigenes Modul `claude_client.py`, das du in allen weiteren Projekten wiederverwendest: Aufruf, Wiederholung, Fehlermeldungen, Verbrauchsprotokoll.",
+ uebungen:[
+  "Rate Limit absichtlich provozieren (viele Aufrufe schnell hintereinander) und beobachten, wie deine Wiederholung greift.",
+  "Netzwerk trennen und prüfen, ob das Programm sauber meldet statt abzustürzen.",
+  "Streaming und Nicht-Streaming im gefühlten Tempo vergleichen."
+ ],
+ projekt:"Miniprojekt: `claude_client.py` – eine Funktion `frage(text, system=None, modell=...)`, die intern Wiederholungen, Timeouts, Stop-Gründe und Verbrauchsprotokollierung erledigt.",
+ fehler:[
+  "Sofort und ohne Pause wiederholen – das verschärft das Limit nur.",
+  "Unbegrenzt wiederholen und dabei Geld verbrennen.",
+  "Alle Fehler gleich behandeln: 401 (Key falsch) ist niemals durch Wiederholen zu lösen, 429 dagegen schon.",
+  "Streaming einbauen, obwohl die Ausgabe gar nicht live angezeigt wird."
+ ],
+ risiken:[
+  "Endlose Wiederholungen können hohe Kosten verursachen. Immer Obergrenze und Gesamtbudget.",
+  "Rohe Fehlermeldungen können den API-Key oder interne Pfade preisgeben – im Log filtern."
+ ],
+ ignorieren:["Async","Warteschlangen","Cloud","Metriksysteme"],
+ abschluss:[
+  "Bei 429 wiederholt dein Programm mit wachsender Pause und gibt danach auf.",
+  "Abgeschnittene Antworten werden erkannt und gemeldet.",
+  "Kein Absturz mehr bei fehlendem Netz.",
+  "Alle Aufrufe laufen über dein eigenes Modul."
+ ],
+ quiz:[
+  ["Warum reicht `content[0].text` nicht?","Weil eine Antwort mehrere Blöcke unterschiedlichen Typs enthalten kann. Du musst über alle Blöcke laufen und nach Typ auswerten."],
+  ["Welcher Stop-Grund verlangt eine Reaktion deines Programms?","`max_tokens` – die Antwort ist unvollständig. Entweder Limit erhöhen oder Aufgabe zerlegen."],
+  ["Bei welchen Fehlern lohnt Wiederholen, bei welchen nicht?","Lohnt: 429 und 5xx. Lohnt nicht: 401 (Key), 400 (Anfrage falsch), 413 (zu groß)."],
+  ["Was bringt Streaming wirklich?","Gefühlte Geschwindigkeit und frühes Feedback. An den Kosten ändert es nichts."],
+  ["Warum Timeouts setzen?","Damit dein Programm nicht unbegrenzt hängt, wenn keine Antwort kommt."]
+ ],
+ kann:["Ich werte Content Blocks korrekt aus.","Ich behandle Stop-Gründe.","Ich habe Wiederholung mit Backoff.","Ich nutze Streaming bewusst."]
+},
+{
+ id:"p6", stufe:5, titel:"Modelle, Token, Kosten",
+ prio:"Muss", dauer:"1 Woche", stunden:6,
+ ziel:"Du wählst bewusst das günstigste Modell, das die Aufgabe schafft, und kannst Kosten vorher abschätzen statt hinterher zu staunen.",
+ begriffe:[
+  ["Kontextfenster","Wie viel Text Anfrage und Antwort zusammen umfassen dürfen. Aktuell 1 Mio. Token bei Fable 5, Opus 5 und Sonnet 5; 200 Tsd. bei Haiku 4.5."],
+  ["Effort","Ein Parameter, der steuert, wie viel Denkaufwand das Modell betreibt. Mehr Aufwand heißt bessere Ergebnisse bei schwierigen Aufgaben, aber mehr Token und mehr Zeit."],
+  ["Adaptives Denken","Das Modell entscheidet selbst, wie viel es nachdenkt. Bei den aktuellen Modellen der Standardweg; das ältere ausdrückliche „erweiterte Denken“ gibt es hier nicht mehr."],
+  ["Modell-ID vs. Alias","Die ID ist eine feste Momentaufnahme. Ein Alias zeigt bequem auf eine Version, kann sich aber ändern – in der Produktion die feste ID verwenden."],
+  ["Batch-Verarbeitung","Viele Anfragen gesammelt und asynchron abarbeiten, 50 % günstiger. Für alles, was nicht sofort gebraucht wird."]
+ ],
+ aufgaben:[
+  "Dieselbe Aufgabe mit Haiku, Sonnet und Opus lösen, Ergebnis und Kosten in einer Tabelle vergleichen.",
+  "Vor einem Aufruf mit der Token-Zählung die Kosten abschätzen und mit dem tatsächlichen `usage` vergleichen.",
+  "Die Effort-Einstellung an einer schwierigen Aufgabe variieren."
+ ],
+ docs:[
+  ["Modellübersicht","https://platform.claude.com/docs/de/about-claude/models/overview"],
+  ["Modell auswählen","https://platform.claude.com/docs/de/about-claude/models/choosing-a-model"],
+  ["Modell-IDs und Versionierung","https://platform.claude.com/docs/de/about-claude/models/model-ids-and-versions"],
+  ["Modell-Deprecations","https://platform.claude.com/docs/de/about-claude/model-deprecations"],
+  ["Preise","https://platform.claude.com/docs/de/about-claude/pricing"],
+  ["Aufwand (Effort)","https://platform.claude.com/docs/de/build-with-claude/effort"],
+  ["Batch-Verarbeitung","https://platform.claude.com/docs/de/build-with-claude/batch-processing"]
+ ],
+ vor:"Stufe 4.",
+ abh:"Dein `claude_client.py`.",
+ ergebnis:"Eine eigene Entscheidungsregel: Für welche Art Aufgabe nimmst du welches Modell – begründet mit Messwerten, nicht mit Gefühl.",
+ uebungen:[
+  "Kosten für 1.000 Durchläufe deiner Standardaufgabe hochrechnen.",
+  "Prüfen, ob Haiku eine Aufgabe schafft, für die du intuitiv Opus genommen hättest.",
+  "Eine Nacht-Auswertung als Batch statt einzeln durchrechnen."
+ ],
+ projekt:"Miniprojekt: Prompt- und Modellvergleichswerkzeug (Projekt 2) – gleiche Eingabe, mehrere Varianten, Tabelle mit Kosten, Dauer und deiner Bewertung.",
+ fehler:[
+  "Standardmäßig das stärkste Modell nehmen. Das ist der teuerste Anfängerfehler nach dem geleakten Key.",
+  "Nur die Ausgabekosten sehen – bei langen Dokumenten dominiert oft die Eingabe.",
+  "Alias in der Produktion verwenden und sich über Verhaltensänderungen wundern.",
+  "Preise aus einem Blogartikel übernehmen statt aus der Preisseite."
+ ],
+ risiken:[
+  "Abkündigungen: Modelle werden eingestellt. Abkündigungsseite regelmäßig prüfen und Modellnamen an genau einer Stelle im Code halten.",
+  "Kostenexplosion durch Schleifen über große Dokumente."
+ ],
+ ignorieren:["Cloud-Plattform-Preise","Feinabstimmung von Effort","Embeddings"],
+ abschluss:[
+  "Du kannst die Kosten eines Aufrufs vorher grob schätzen.",
+  "Deine Modellwahl ist begründet und dokumentiert.",
+  "Der Modellname steht an genau einer Stelle im Code."
+ ],
+ quiz:[
+  ["Warum ist die Eingabe oft teurer als die Ausgabe?","Weil lange Dokumente und lange Gesprächsverläufe jedes Mal komplett mitgeschickt werden, während die Antwort kurz bleibt."],
+  ["Wann lohnt Batch-Verarbeitung?","Wenn das Ergebnis nicht sofort gebraucht wird – dafür gibt es 50 % Rabatt."],
+  ["Warum in der Produktion die feste Modell-ID?","Weil ein Alias auf eine andere Version zeigen kann und sich damit das Verhalten ändert, ohne dass du etwas geändert hast."],
+  ["Was passiert, wenn du das Kontextfenster überschreitest?","Die Anfrage wird abgelehnt. Du musst kürzen, zusammenfassen oder den Verlauf verdichten."],
+  ["Wie findest du heraus, ob ein günstigeres Modell reicht?","Mit einem festen Satz Testfälle beide Modelle durchlaufen lassen und die Ergebnisse vergleichen – nicht nach Bauchgefühl."]
+ ],
+ kann:["Ich wähle Modelle begründet.","Ich schätze Kosten vorab.","Ich kenne die Kontextgrenzen.","Ich weiß, wann Batch sinnvoll ist."]
+},
+{
+ id:"p7", stufe:6, titel:"Strukturierte Ausgaben, Dateien, Bilder und PDFs",
+ prio:"Muss", dauer:"2 Wochen", stunden:12,
+ ziel:"Claude liefert dir keine Prosa mehr, sondern Daten, mit denen dein Programm weiterrechnen kann – und es kann Dokumente und Bilder lesen. Ab hier wird aus dem Chat echte Automatisierung.",
+ begriffe:[
+  ["Strukturierte Ausgaben","Du gibst ein Schema vor, die Antwort hält sich daran. Zuverlässiger als „bitte antworte als JSON“ im Prompt."],
+  ["Schema","Eine Beschreibung erlaubter Felder und Typen: welche Felder es gibt, welche Pflicht sind, welchen Typ sie haben."],
+  ["Vision","Bildeingabe: Fotos, Screenshots, Skizzen. Ein Foto eines Verteilers kann beschrieben und ausgewertet werden."],
+  ["Files API","Dateien einmal hochladen und in mehreren Anfragen wiederverwenden, statt sie jedes Mal neu mitzuschicken. Derzeit Beta."],
+  ["Zitationen","Claude belegt Aussagen mit Fundstellen im mitgelieferten Dokument – der wirksamste Schutz gegen erfundene Angaben."]
+ ],
+ aufgaben:[
+  "Ein Schema für einen echten Anwendungsfall definieren (z. B. Prüfprotokoll: Datum, Anlage, Messwerte, Bewertung).",
+  "Ein PDF verarbeiten und daraus Felder extrahieren.",
+  "Ein Foto auswerten lassen und die Beschreibung gegen die Realität prüfen.",
+  "Zitationen aktivieren und die Fundstellen stichprobenartig nachschlagen.",
+  "Ein Dokument über die Files API hochladen und in drei Anfragen wiederverwenden."
+ ],
+ docs:[
+  ["Strukturierte Ausgaben","https://platform.claude.com/docs/de/build-with-claude/structured-outputs"],
+  ["Zitationen","https://platform.claude.com/docs/de/build-with-claude/citations"],
+  ["Files API","https://platform.claude.com/docs/de/build-with-claude/files"],
+  ["PDF-Unterstützung","https://platform.claude.com/docs/de/build-with-claude/pdf-support"],
+  ["Vision","https://platform.claude.com/docs/de/build-with-claude/vision"],
+  ["Suchergebnisse","https://platform.claude.com/docs/de/build-with-claude/search-results"]
+ ],
+ vor:"Stufe 4 und 5.",
+ abh:"Dein `claude_client.py`; Beta-Header für die Files API.",
+ ergebnis:"Ein Programm, das aus einem PDF verlässlich dieselben Felder zieht – bei zehn verschiedenen Dokumenten.",
+ uebungen:[
+  "Ein bewusst unvollständiges Dokument einlesen und prüfen, ob fehlende Felder als leer statt erfunden zurückkommen.",
+  "Ein sehr großes PDF verarbeiten und die Tokenkosten messen.",
+  "Ausgabe direkt in eine CSV-Datei schreiben."
+ ],
+ projekt:"Miniprojekt: Dokumentenanalysator (Projekt 3 und 4) – PDF rein, geprüfte Datenzeile raus, plus Quellenangabe je Feld.",
+ fehler:[
+  "JSON per Prompt erbitten statt ein Schema zu verwenden – funktioniert 95 % der Fälle, und die restlichen 5 % kosten dich einen Abend.",
+  "Fehlende Werte raten lassen statt sie leer zu lassen.",
+  "Bild- und PDF-Kosten unterschätzen: visuelle Inhalte verbrauchen viele Token.",
+  "Antworten ohne Schemaprüfung direkt weiterverarbeiten."
+ ],
+ risiken:[
+  "Prompt Injection über Dokumente: Ein PDF kann Anweisungen enthalten. Dokumentinhalt strikt als Daten behandeln.",
+  "Datenschutz: Hochgeladene Dateien haben einen Lebenszyklus – Aufbewahrung und Löschung klären, bevor Kundenunterlagen hochgehen.",
+  "Falsch erkannte Messwerte sind gefährlicher als gar keine. Immer Plausibilitätsgrenzen im Code prüfen."
+ ],
+ ignorieren:["Eigene Suche über große Wissensbestände","Vektordatenbanken","Feinabstimmung"],
+ abschluss:[
+  "Zehn Dokumente ergeben zehnmal dasselbe Feldschema.",
+  "Fehlende Angaben bleiben leer statt erfunden.",
+  "Jede Angabe lässt sich auf eine Fundstelle zurückführen.",
+  "Dein Code prüft die Antwort gegen das Schema, bevor er sie verwendet."
+ ],
+ quiz:[
+  ["Warum ist ein Schema besser als „antworte bitte als JSON“?","Weil die Einhaltung erzwungen wird statt erhofft. Dein Programm braucht Garantien, keine Wahrscheinlichkeiten."],
+  ["Was bringen Zitationen?","Nachprüfbarkeit: Jede Aussage lässt sich einer Stelle im Quelldokument zuordnen. Erfundene Angaben fallen sofort auf."],
+  ["Wann lohnt die Files API?","Wenn dasselbe Dokument in mehreren Anfragen gebraucht wird – dann muss es nicht jedes Mal neu übertragen werden."],
+  ["Warum sind PDFs mit vielen Bildern teuer?","Weil visuelle Seiten als Bilddaten verarbeitet werden und deutlich mehr Token verbrauchen als reiner Text."],
+  ["Was tust du mit einem Feld, das im Dokument fehlt?","Leer lassen und im Prompt ausdrücklich verbieten, es zu raten. Danach im Code entscheiden, wie du mit der Lücke umgehst."]
+ ],
+ kann:["Ich erzwinge Datenformate.","Ich verarbeite PDFs und Bilder.","Ich nutze Zitationen.","Ich prüfe Ausgaben im Code."]
+},
+{
+ id:"p8", stufe:7, titel:"Tool Use: Claude bekommt Werkzeuge",
+ prio:"Muss", dauer:"2–3 Wochen", stunden:16,
+ ziel:"Claude kann nicht mehr nur reden, sondern rechnen, suchen, nachschlagen und Daten holen – weil du ihm Werkzeuge gibst und ihre Ergebnisse zurückspielst. Das ist die wichtigste technische Stufe der ganzen Roadmap.",
+ begriffe:[
+  ["Tool","Eine Funktion, die du beschreibst: Name, Zweck, erwartete Parameter. Claude entscheidet, wann sie gebraucht wird."],
+  ["Clientseitiges Tool","Läuft bei dir. Claude sagt nur „ruf das mit diesen Werten auf“, dein Code führt es aus und schickt das Ergebnis zurück."],
+  ["Serverseitiges Tool","Läuft bei Anthropic, z. B. Websuche oder Code-Ausführung. Du musst nichts selbst betreiben."],
+  ["Tool-Schleife","Anfrage → Claude will ein Tool → du führst aus → Ergebnis zurück → Claude antwortet. Diese Schleife ist der Kern jedes Agenten."],
+  ["tool_use / tool_result","Die beiden Blocktypen: der Aufruf und das zurückgegebene Ergebnis."],
+  ["Strikte Tool-Nutzung","Erzwingt, dass die Parameter exakt dem Schema entsprechen."]
+ ],
+ aufgaben:[
+  "Ein eigenes Tool definieren, das aus deiner Fachwelt kommt (z. B. Leitungsquerschnitt oder Spannungsfall berechnen).",
+  "Die vollständige Tool-Schleife implementieren, inklusive mehrfacher Aufrufe hintereinander.",
+  "Tool-Fehler sauber zurückmelden statt das Programm abstürzen zu lassen.",
+  "Die Websuche als serverseitiges Tool testen und Quellen anzeigen.",
+  "Parallele Tool-Aufrufe beobachten und verarbeiten."
+ ],
+ docs:[
+  ["Tool-Nutzung: Übersicht","https://platform.claude.com/docs/de/agents-and-tools/tool-use/overview"],
+  ["So funktioniert Tool-Nutzung","https://platform.claude.com/docs/de/agents-and-tools/tool-use/how-tool-use-works"],
+  ["Tutorial: Tool-nutzenden Agenten erstellen","https://platform.claude.com/docs/de/agents-and-tools/tool-use/build-a-tool-using-agent"],
+  ["Tools definieren","https://platform.claude.com/docs/de/agents-and-tools/tool-use/define-tools"],
+  ["Tool-Aufrufe verarbeiten","https://platform.claude.com/docs/de/agents-and-tools/tool-use/handle-tool-calls"],
+  ["Server-Tools","https://platform.claude.com/docs/de/agents-and-tools/tool-use/server-tools"],
+  ["Websuche-Tool","https://platform.claude.com/docs/de/agents-and-tools/tool-use/web-search-tool"],
+  ["Fehlerbehebung bei Tool-Nutzung","https://platform.claude.com/docs/de/agents-and-tools/tool-use/troubleshooting-tool-use"]
+ ],
+ vor:"Stufe 4, 5 und 6. Ohne saubere Stop-Grund-Behandlung wird die Tool-Schleife zur Fehlerquelle.",
+ abh:"Dein `claude_client.py`, sauberes Schema-Denken aus Stufe 6.",
+ ergebnis:"Ein Assistent, der bei Rechenfragen zuverlässig dein Tool benutzt statt zu raten – und dessen Zwischenschritte du im Protokoll sehen kannst.",
+ uebungen:[
+  "Eine Frage stellen, die kein Tool braucht, und prüfen, dass keines aufgerufen wird.",
+  "Das Tool absichtlich einen Fehler werfen lassen und beobachten, wie Claude damit umgeht.",
+  "Die Beschreibung des Tools verschlechtern und sehen, wie die Trefferquote einbricht."
+ ],
+ projekt:"Miniprojekt: Assistent mit einem einzigen selbst definierten Tool (Projekt 5). Genau ein Tool – nicht zwei.",
+ fehler:[
+  "Zu viele Tools auf einmal anbieten. Erst eines, das zuverlässig funktioniert.",
+  "Schwammige Tool-Beschreibungen. Die Beschreibung ist der Prompt, mit dem Claude entscheidet.",
+  "Ergebnisse nicht zurückschicken und sich wundern, dass nichts passiert.",
+  "Tool-Ausgaben ungeprüft ausführen oder weiterreichen.",
+  "Keine Obergrenze für die Schleifendurchläufe."
+ ],
+ risiken:[
+  "Ein Tool ist ausführender Code. Was das Tool darf, darf am Ende auch ein Angreifer über Prompt Injection.",
+  "Niemals ungeprüfte Werte in Datei-, Netz- oder Systemzugriffe geben. Feste Erlaubnislisten statt freier Parameter.",
+  "Schreibende Tools brauchen eine Rückfrage beim Menschen, bevor sie etwas verändern.",
+  "Schleifenbegrenzung ist Kostenschutz und Sicherheitsmaßnahme zugleich."
+ ],
+ ignorieren:["Computer Use","Bash- und Editor-Tools","Parallelität in großem Stil","Mehrere Agenten"],
+ abschluss:[
+  "Die Tool-Schleife läuft über mehrere Runden fehlerfrei.",
+  "Tool-Fehler führen zu einer verständlichen Antwort statt zum Absturz.",
+  "Es gibt eine harte Obergrenze für Durchläufe.",
+  "Du kannst clientseitige und serverseitige Tools erklären."
+ ],
+ quiz:[
+  ["Führt Claude dein Tool selbst aus?","Nein. Bei clientseitigen Tools sagt Claude nur, welches Tool mit welchen Werten aufgerufen werden soll – ausführen musst du."],
+  ["Was passiert, wenn du das Tool-Ergebnis nicht zurückschickst?","Das Gespräch bleibt unvollständig; Claude kann die Aufgabe nicht abschließen."],
+  ["Woran entscheidet Claude, ob ein Tool passt?","An Name, Beschreibung und Parameterschema. Eine schlechte Beschreibung ist der häufigste Grund für falsche oder ausbleibende Aufrufe."],
+  ["Warum ist eine Schleifenbegrenzung Pflicht?","Weil eine fehlerhafte Rückmeldung sonst eine Endlosschleife erzeugt – teuer und schwer zu bemerken."],
+  ["Wie meldest du einen Tool-Fehler zurück?","Als Tool-Ergebnis mit Fehlerkennzeichnung und verständlichem Text, damit Claude reagieren kann, statt dass dein Programm abstürzt."]
+ ],
+ kann:["Ich definiere Tools mit klarem Schema.","Ich beherrsche die Tool-Schleife.","Ich behandle Tool-Fehler.","Ich begrenze Durchläufe."]
+},
+{
+ id:"p9", stufe:8, titel:"Kontext, Caching und Kostenkontrolle",
+ prio:"Sollte", dauer:"1–2 Wochen", stunden:10,
+ ziel:"Deine Anwendung bleibt bezahlbar und schnell, auch wenn Gespräche lang werden. Erst messen, dann optimieren – nie umgekehrt.",
+ begriffe:[
+  ["Kontextfenster","Der Platz für alles, was in einer Anfrage steckt: System-Prompt, Verlauf, Dokumente, Tools, Antwort."],
+  ["Prompt Caching","Wiederkehrende Teile der Anfrage werden zwischengespeichert und beim nächsten Mal billiger abgerechnet. Der stärkste einzelne Kostenhebel."],
+  ["Kompaktierung","Alten Verlauf zusammenfassen, statt ihn vollständig mitzuschleppen."],
+  ["Kontextbearbeitung","Gezieltes Entfernen oder Ersetzen von Teilen des Verlaufs während eines langen Laufs."],
+  ["Latenz","Die Zeit bis zur Antwort. Nicht dasselbe wie Kosten – beide getrennt betrachten."]
+ ],
+ aufgaben:[
+  "Verbrauch pro Aufruf protokollieren und die teuersten Aufrufe identifizieren.",
+  "Prompt Caching für einen langen, gleichbleibenden System-Prompt einschalten und die Ersparnis messen.",
+  "Eine Kompaktierungsstrategie für lange Gespräche einbauen.",
+  "Eine Aufgabe auf ein günstigeres Modell umstellen und die Qualität prüfen."
+ ],
+ docs:[
+  ["Kontextfenster","https://platform.claude.com/docs/de/build-with-claude/context-windows"],
+  ["Prompt-Caching","https://platform.claude.com/docs/de/build-with-claude/prompt-caching"],
+  ["Kompaktierung","https://platform.claude.com/docs/de/build-with-claude/compaction"],
+  ["Kontextbearbeitung","https://platform.claude.com/docs/de/build-with-claude/context-editing"],
+  ["Cache-Diagnose (Beta)","https://platform.claude.com/docs/de/build-with-claude/cache-diagnostics"],
+  ["Token-Zählung","https://platform.claude.com/docs/de/build-with-claude/token-counting"]
+ ],
+ vor:"Stufe 7.",
+ abh:"Ein Verbrauchsprotokoll aus Stufe 4 – ohne Messwerte ist jede Optimierung Raten.",
+ ergebnis:"Eine messbare Kostensenkung bei gleicher Qualität, dokumentiert mit Vorher-Nachher-Zahlen.",
+ uebungen:[
+  "Ein Gespräch mit 50 Runden führen und den Verbrauchsverlauf grafisch ansehen.",
+  "Denselben Aufruf mit und ohne Caching zehnmal ausführen und Kosten vergleichen.",
+  "Ausrechnen, ab welcher Anzahl Aufrufe sich Caching lohnt."
+ ],
+ projekt:"Miniprojekt: Kostenprotokoll – jeder Aufruf schreibt Zeitstempel, Modell, Ein- und Ausgabetoken und geschätzte Kosten in eine CSV-Datei, plus wöchentliche Auswertung.",
+ fehler:[
+  "Optimieren, bevor überhaupt gemessen wurde.",
+  "Caching auf Inhalte anwenden, die sich ständig ändern – bringt nichts.",
+  "Gesprächsverlauf unbegrenzt wachsen lassen.",
+  "Latenz und Kosten verwechseln."
+ ],
+ risiken:[
+  "Bei der Kompaktierung gehen Informationen verloren – prüfen, ob wichtige Fakten überleben.",
+  "Zwischengespeicherte Inhalte können sensible Daten enthalten. Was gecacht wird, gehört überlegt."
+ ],
+ ignorieren:["Orchestrierungsmodi","Sehr große Kontexte","Feinabstimmung der Cache-Punkte"],
+ abschluss:[
+  "Du kennst die Kosten deiner Hauptaufrufe in Zahlen.",
+  "Caching ist dort aktiv, wo es messbar hilft.",
+  "Lange Gespräche wachsen kontrolliert.",
+  "Du hast eine Vorher-Nachher-Messung."
+ ],
+ quiz:[
+  ["Was gehört alles ins Kontextfenster?","System-Prompt, gesamter Gesprächsverlauf, Dokumente, Tool-Definitionen, Tool-Ergebnisse und die Antwort."],
+  ["Wann bringt Caching nichts?","Wenn der zwischenspeicherbare Teil klein ist oder sich bei jedem Aufruf ändert."],
+  ["Was ist Kompaktierung?","Älteren Verlauf zusammenfassen, damit Platz und Kosten sinken, ohne den roten Faden zu verlieren."],
+  ["Warum zuerst messen?","Weil ohne Messung meist die falsche Stelle optimiert wird – und der Aufwand nichts spart."],
+  ["Welche zwei Größen musst du getrennt betrachten?","Kosten (Token) und Latenz (Zeit). Ein billigeres Modell kann schneller sein, ein Caching-Treffer senkt Kosten stärker als Zeit."]
+ ],
+ kann:["Ich messe Verbrauch pro Aufruf.","Ich nutze Caching gezielt.","Ich halte Gespräche kompakt.","Ich optimiere nach Messwerten."]
+},
+{
+ id:"p10", stufe:9, titel:"Agenten: Schleife, Grenzen, Mensch im Kreis",
+ prio:"Sollte", dauer:"2–3 Wochen", stunden:16,
+ ziel:"Du baust ein System, das eine Aufgabe selbstständig in Schritten löst – mit klaren Abbruchbedingungen und einer Stelle, an der ein Mensch zustimmen muss. Und du erkennst, wann ein einfacher Ablauf die bessere Lösung ist.",
+ begriffe:[
+  ["Workflow","Ein fest verdrahteter Ablauf: Schritt 1, dann 2, dann 3. Vorhersehbar, günstig, langweilig – und oft genau richtig."],
+  ["Agent","Ein System, das selbst entscheidet, welche Schritte in welcher Reihenfolge nötig sind, und Tools benutzt, bis das Ziel erreicht ist."],
+  ["Agent Loop","Die Schleife aus Planen, Handeln, Ergebnis prüfen, weitermachen oder aufhören."],
+  ["Human-in-the-Loop","Ein eingebauter Haltepunkt: Vor kritischen Aktionen bestätigt ein Mensch."],
+  ["Abbruchbedingung","Regel, wann Schluss ist: Ziel erreicht, Schrittzahl erreicht, Budget erreicht, Fehler zu oft."],
+  ["Managed Agents","Von Anthropic betriebene Agenten-Infrastruktur für lang laufende Aufgaben – Alternative zur eigenen Schleife."]
+ ],
+ aufgaben:[
+  "Für drei eigene Aufgaben entscheiden: Workflow oder Agent? Entscheidung begründen.",
+  "Eine Agentenschleife mit Schritt-, Zeit- und Kostenlimit bauen.",
+  "Zwischenzustände protokollieren, sodass jeder Schritt nachvollziehbar ist.",
+  "Eine Bestätigungsabfrage vor jeder verändernden Aktion einbauen."
+ ],
+ docs:[
+  ["Tutorial: Tool-nutzenden Agenten erstellen","https://platform.claude.com/docs/de/agents-and-tools/tool-use/build-a-tool-using-agent"],
+  ["Managed Agents (Übersicht)","https://platform.claude.com/docs/de/managed-agents/overview"],
+  ["Tool-Kontext verwalten","https://platform.claude.com/docs/de/agents-and-tools/tool-use/manage-tool-context"],
+  ["Memory-Tool","https://platform.claude.com/docs/de/agents-and-tools/tool-use/memory-tool"]
+ ],
+ vor:"Stufe 7 und 8. Ein Agent ohne Kostenkontrolle ist ein Kostenrisiko.",
+ abh:"Mehrere funktionierende Tools, Protokollierung, Budgetgrenze.",
+ ergebnis:"Ein Agent, der eine mehrstufige Aufgabe erledigt, jeden Schritt protokolliert, vor Eingriffen fragt und garantiert irgendwann aufhört.",
+ uebungen:[
+  "Den Agenten absichtlich in eine Sackgasse schicken und beobachten, ob er sauber abbricht.",
+  "Dieselbe Aufgabe einmal als starrer Workflow und einmal als Agent lösen und Kosten und Zuverlässigkeit vergleichen.",
+  "Das Schrittlimit halbieren und prüfen, was passiert."
+ ],
+ projekt:"Miniprojekt: Agent mit mehreren kontrollierten Tools (Projekt 7) – Recherche, Berechnung, Zusammenfassung, alles protokolliert.",
+ fehler:[
+  "Einen Agenten bauen, wo ein Workflow gereicht hätte. Der häufigste Denkfehler in diesem Bereich.",
+  "Keine Abbruchbedingung – der Klassiker für eine unerwartet hohe Rechnung.",
+  "Mehrere Agenten einsetzen, bevor einer zuverlässig läuft.",
+  "Zwischenschritte nicht protokollieren und dann nie herausfinden, wo es schiefging."
+ ],
+ risiken:[
+  "Ein Agent mit schreibenden Tools kann echten Schaden anrichten – Rechte minimal halten.",
+  "Prompt Injection wirkt in Agenten besonders stark, weil Fremdinhalte in weitere Schritte einfließen.",
+  "Kosten: Jeder Durchlauf kostet. Hartes Budget pro Lauf einbauen.",
+  "Fehler pflanzen sich fort: Ein falsches Zwischenergebnis wird zur Grundlage des nächsten Schritts."
+ ],
+ ignorieren:["Multi-Agent-Systeme","Agenten-Frameworks","Verteilte Ausführung"],
+ abschluss:[
+  "Der Agent bricht garantiert nach Schritt-, Zeit- oder Kostengrenze ab.",
+  "Jeder Schritt ist im Protokoll nachvollziehbar.",
+  "Verändernde Aktionen brauchen eine Bestätigung.",
+  "Du kannst begründen, warum hier ein Agent und kein Workflow richtig ist."
+ ],
+ quiz:[
+  ["Wann ist ein Workflow besser als ein Agent?","Wenn die Schritte vorher feststehen. Dann ist er günstiger, schneller und deutlich zuverlässiger."],
+  ["Was gehört mindestens in jede Agentenschleife?","Eine Obergrenze für Schritte, ein Kostenbudget und eine klare Erfolgsprüfung."],
+  ["Wozu Human-in-the-Loop?","Damit unumkehrbare Aktionen – löschen, senden, bezahlen – nicht ohne menschliche Zustimmung passieren."],
+  ["Warum sind Zwischenprotokolle wichtig?","Weil man sonst nur das Endergebnis sieht und nie erfährt, an welcher Stelle die Kette gerissen ist."],
+  ["Warum ist Prompt Injection bei Agenten gefährlicher?","Weil eingeschleuste Anweisungen nicht nur die Antwort verfälschen, sondern echte Tool-Aktionen auslösen können."]
+ ],
+ kann:["Ich unterscheide Workflow und Agent.","Ich baue begrenzte Agentenschleifen.","Ich protokolliere Zwischenschritte.","Ich baue Bestätigungspunkte ein."]
+},
+{
+ id:"p11", stufe:9, titel:"Agent Skills: eigenes Können wiederverwendbar machen",
+ prio:"Sollte", dauer:"1 Woche", stunden:8,
+ ziel:"Du verpackst wiederkehrendes Fachwissen – dein Angebotsformat, deine Prüfprotokoll-Logik – in einen Skill, den Claude bei passender Gelegenheit selbst heranzieht.",
+ begriffe:[
+  ["Skill","Ein Ordner mit einer Anleitungsdatei (SKILL.md) und optionalen Ressourcen und Skripten. Claude lädt ihn nur, wenn er zur Aufgabe passt."],
+  ["Beschreibung (description)","Der Auslöser: Sie entscheidet, ob der Skill überhaupt gezogen wird. Der wichtigste Satz im ganzen Skill."],
+  ["Progressive Offenlegung","Erst wird nur die Kurzbeschreibung gelesen, dann bei Bedarf die Anleitung, dann bei Bedarf die Ressourcen. Spart Kontext."],
+  ["Skills API","Skills programmatisch anlegen und versionieren. Derzeit Beta."]
+ ],
+ aufgaben:[
+  "Einen Skill für eine Aufgabe bauen, die du mindestens wöchentlich machst.",
+  "Beschreibung zweimal umformulieren und prüfen, wann der Skill zuverlässig auslöst.",
+  "Referenzdateien auslagern, damit die Hauptanleitung kurz bleibt.",
+  "Den Skill mit drei realistischen Testaufgaben prüfen."
+ ],
+ docs:[
+  ["Agent Skills: Übersicht","https://platform.claude.com/docs/de/agents-and-tools/agent-skills/overview"],
+  ["Skills-Schnellstart","https://platform.claude.com/docs/de/agents-and-tools/agent-skills/quickstart"],
+  ["Best Practices für Skills","https://platform.claude.com/docs/de/agents-and-tools/agent-skills/best-practices"],
+  ["Skills in der API","https://platform.claude.com/docs/de/build-with-claude/skills-guide"]
+ ],
+ vor:"Stufe 2 (Prompting) und Stufe 7 (Tools) – ein Skill ist strukturiertes Prompting plus optionale Skripte.",
+ abh:"Ein Editor; für die API-Variante der Beta-Header.",
+ ergebnis:"Ein eigener Skill, der bei drei von drei passenden Aufgaben auslöst und ein Ergebnis in deinem gewohnten Format liefert.",
+ uebungen:[
+  "Denselben Auftrag mit und ohne Skill stellen und die Ergebnisse nebeneinanderlegen.",
+  "Die Beschreibung absichtlich vage machen und beobachten, dass der Skill nicht mehr auslöst.",
+  "Eine zweite Version anlegen und alte gegen neue testen."
+ ],
+ projekt:"Miniprojekt: Skill „Angebot Elektroinstallation“ – Format, Pflichtangaben, Berechnungslogik, Beispielangebot als Referenzdatei (Projekt 8).",
+ fehler:[
+  "Alles in eine riesige Anleitungsdatei packen statt auszulagern.",
+  "Eine unklare Beschreibung schreiben – dann wird der Skill nie gezogen.",
+  "Einen Skill bauen für etwas, das man einmal im Jahr braucht.",
+  "Nicht versionieren und irgendwann nicht mehr wissen, welche Fassung gut war."
+ ],
+ risiken:[
+  "Skripte in einem Skill werden ausgeführt. Nur eigenen, verstandenen Code aufnehmen – niemals fremde Skills ungeprüft übernehmen.",
+  "Keine Zugangsdaten, Preise oder Kundendaten in Skill-Dateien ablegen."
+ ],
+ ignorieren:["Skills für Unternehmen","Automatisierte Skill-Bewertung","Verteilung im Team"],
+ abschluss:[
+  "Der Skill löst bei passenden Aufgaben zuverlässig aus.",
+  "Die Hauptanleitung ist kurz, Details liegen in Referenzdateien.",
+  "Drei Testaufgaben liefern brauchbare Ergebnisse.",
+  "Es gibt eine Versionsnotiz."
+ ],
+ quiz:[
+  ["Was entscheidet, ob ein Skill benutzt wird?","Seine Beschreibung. Sie muss sagen, was er tut und wann er gebraucht wird."],
+  ["Warum die Anleitung kurz halten?","Weil sie Kontext verbraucht. Details gehören in Referenzdateien, die nur bei Bedarf gelesen werden."],
+  ["Wann lohnt sich ein Skill gegenüber einem Prompt-Template?","Wenn die Aufgabe regelmäßig wiederkehrt, aus mehreren Regeln besteht und Ressourcen oder Skripte braucht."],
+  ["Was ist beim Übernehmen fremder Skills zu beachten?","Sie können ausführbaren Code enthalten. Immer vorher lesen und verstehen."],
+  ["Wie testest du einen Skill sinnvoll?","Mit realistischen Aufgaben, jeweils mit und ohne Skill, und Vergleich der Ergebnisse."]
+ ],
+ kann:["Ich baue eigene Skills.","Ich schreibe auslösende Beschreibungen.","Ich strukturiere Ressourcen sinnvoll.","Ich teste und versioniere Skills."]
+},
+{
+ id:"p12", stufe:10, titel:"MCP und externe Systeme",
+ prio:"Sollte", dauer:"1–2 Wochen", stunden:10,
+ ziel:"Du verbindest Claude mit vorhandenen Systemen über einen offenen Standard, statt für jede Anbindung eigenen Code zu schreiben – und du weißt, welche Rechte du damit vergibst.",
+ begriffe:[
+  ["MCP (Model Context Protocol)","Ein offener Standard dafür, wie KI-Werkzeuge auf externe Datenquellen und Funktionen zugreifen. Eine gemeinsame Steckdose statt lauter Sonderkabel."],
+  ["MCP-Server","Das Programm, das Werkzeuge und Daten bereitstellt – lokal auf deinem Rechner oder entfernt im Netz."],
+  ["MCP-Client","Die Seite, die den Server nutzt: Claude Code, die Claude-App oder deine eigene Anwendung."],
+  ["MCP-Connector","Anbindung entfernter MCP-Server direkt über die API."],
+  ["Berechtigungen","Welche Werkzeuge der Server anbietet und was sie dürfen – die entscheidende Sicherheitsfrage."]
+ ],
+ aufgaben:[
+  "Einen bestehenden MCP-Server anbinden und seine Werkzeuge auflisten lassen.",
+  "Vor der Anbindung prüfen: Wer betreibt ihn, welche Rechte verlangt er, welche Daten fließen ab?",
+  "Nur Lesezugriff erlauben und die Grenze testen.",
+  "Später: einen minimalen eigenen Server mit genau einem Werkzeug bauen."
+ ],
+ docs:[
+  ["Remote-MCP-Server","https://platform.claude.com/docs/de/agents-and-tools/remote-mcp-servers"],
+  ["MCP-Connector","https://platform.claude.com/docs/de/agents-and-tools/mcp-connector"],
+  ["MCP in Claude Code","https://code.claude.com/docs/de/overview"]
+ ],
+ vor:"Stufe 7 (Tools). MCP ist im Kern eine standardisierte Verpackung für Tools.",
+ abh:"Je nach Server: Zugangsdaten, Netzwerkzugriff, ggf. Node oder Python.",
+ ergebnis:"Eine funktionierende Anbindung an ein echtes System, mit dokumentierter Rechteliste.",
+ uebungen:[
+  "Anbindung wieder trennen und prüfen, dass keine Zugangsdaten zurückbleiben.",
+  "Aufschreiben, welche Daten bei jedem Aufruf tatsächlich übertragen werden.",
+  "Denselben Zweck einmal als eigenes Tool und einmal über MCP lösen und vergleichen."
+ ],
+ projekt:"Miniprojekt: MCP-Integration (Projekt 9) – ein angebundener Server, nur Lesezugriff, dokumentierte Berechtigungen.",
+ fehler:[
+  "Fremde Server anbinden, ohne zu prüfen, wer sie betreibt.",
+  "Vollzugriff erteilen, obwohl Lesen reicht.",
+  "MCP einsetzen, wo ein einzelnes eigenes Tool einfacher wäre.",
+  "Zugangsdaten in Konfigurationsdateien ablegen, die im Repository landen."
+ ],
+ risiken:[
+  "Ein MCP-Server sieht alles, was du ihm schickst. Bei fremden Servern ist das ein Datenabfluss.",
+  "Werkzeuge eines Servers können Prompt Injection transportieren.",
+  "Schreibrechte über MCP sind echte Schreibrechte in deinem System.",
+  "Zugangsdaten gehören in die Umgebung, nicht in Konfigurationsdateien im Repository."
+ ],
+ ignorieren:["Eigene MCP-Server (erst später)","Unternehmensweite Verteilung","Tunnel und Zertifikate"],
+ abschluss:[
+  "Ein Server ist angebunden und funktioniert.",
+  "Du kannst benennen, welche Rechte er hat und welche Daten fließen.",
+  "Schreibrechte sind bewusst vergeben oder ausgeschlossen.",
+  "Zugangsdaten liegen sicher."
+ ],
+ quiz:[
+  ["Welches Problem löst MCP?","Es standardisiert die Anbindung von Werkzeugen und Datenquellen, sodass nicht jede Anwendung eigene Sonderlösungen braucht."],
+  ["Was ist der Unterschied zwischen lokalem und entferntem Server?","Der lokale läuft auf deinem Rechner und sieht deine lokalen Daten; der entfernte läuft fremd im Netz – dorthin fließen Daten ab."],
+  ["Welche Frage stellst du vor jeder Anbindung?","Wer betreibt den Server, welche Rechte verlangt er, welche Daten verlassen mein System?"],
+  ["Warum zuerst nur Lesezugriff?","Weil Lesefehler ärgerlich, Schreibfehler aber teuer und unumkehrbar sind."],
+  ["Wann brauchst du gar kein MCP?","Wenn ein einzelnes eigenes Tool genügt – dann ist der Standard nur zusätzlicher Aufwand."]
+ ],
+ kann:["Ich verstehe MCP-Architektur.","Ich binde Server sicher an.","Ich prüfe Berechtigungen.","Ich schütze Zugangsdaten."]
+},
+{
+ id:"p13", stufe:11, titel:"Claude Code: eigenständiges Arbeiten am Rechner",
+ prio:"Sollte", dauer:"2 Wochen", stunden:12,
+ ziel:"Du lässt Claude an echtem Code arbeiten: Projekt verstehen, Dateien ändern, Tests laufen lassen, Fehler beheben – mit Git als Sicherheitsnetz und dir als Kontrollinstanz.",
+ begriffe:[
+  ["Claude Code","Ein agentisches Werkzeug für Terminal, Editor, Desktop und Web, das die Codebasis liest, Dateien ändert und Befehle ausführt."],
+  ["Planungsmodus","Erst wird ein Plan vorgelegt, dann erst geändert. Für Einsteiger die wichtigste Gewohnheit."],
+  ["CLAUDE.md","Eine Projektdatei mit deinen Vorgaben: Stil, Regeln, Fallstricke. Wird zu Beginn jeder Sitzung gelesen."],
+  ["Git","Versionsverwaltung: Jede Änderung ist nachvollziehbar und rücknehmbar. Ohne Git kein sicheres Arbeiten mit einem Agenten."]
+ ],
+ aufgaben:[
+  "Claude Code installieren und in einem Testprojekt starten.",
+  "Zuerst nur Fragen zur Codebasis stellen, nichts ändern lassen.",
+  "Eine CLAUDE.md mit deinen Regeln anlegen.",
+  "Eine kleine Änderung im Planungsmodus durchführen und den Plan vor der Ausführung prüfen.",
+  "Vor jeder Sitzung committen, danach den Unterschied ansehen."
+ ],
+ docs:[
+  ["Claude Code: Übersicht","https://code.claude.com/docs/de/overview"],
+  ["Skills und MCP in Claude Code","https://code.claude.com/docs/de/overview"]
+ ],
+ vor:"Stufe 3 (Terminal, Python). Git-Grundlagen sind hier Pflicht, nicht Kür.",
+ abh:"Claude-Abo oder Console-Konto, Git, ein Projektordner.",
+ ergebnis:"Eine kleine lokale Anwendung, die du gemeinsam mit Claude Code gebaut hast und deren Änderungen vollständig in der Versionsgeschichte stehen.",
+ uebungen:[
+  "Eine Änderung bewusst verwerfen und über Git zurückrollen.",
+  "Eine Aufgabe absichtlich zu unklar formulieren und beobachten, was passiert.",
+  "Tests schreiben lassen und die Testfälle kritisch prüfen."
+ ],
+ projekt:"Miniprojekt: Eine kleine lokale Anwendung aus deinem Alltag – z. B. ein Rechner für Leitungsquerschnitte mit Tests.",
+ fehler:[
+  "Ohne Git arbeiten. Dann ist jede fehlerhafte Änderung endgültig.",
+  "Große, vage Aufträge geben statt kleiner, prüfbarer Schritte.",
+  "Generierten Code übernehmen, ohne ihn zu lesen.",
+  "Zugangsdaten im Projektordner liegen haben, während ein Agent darin arbeitet."
+ ],
+ risiken:[
+  "Ein Werkzeug, das Befehle ausführt, kann Dateien löschen. Nur in Projektordnern arbeiten, nie im Systemverzeichnis.",
+  "Zugangsdaten und Kundendaten aus dem Arbeitsverzeichnis entfernen.",
+  "Automatisch ausgeführte Befehle nur erlauben, wenn du verstehst, was sie tun."
+ ],
+ ignorieren:["CI/CD","Team-Konfiguration","Eigene Erweiterungen","Automatisierte Abläufe im Hintergrund"],
+ abschluss:[
+  "Du arbeitest ausschließlich in Git-versionierten Ordnern.",
+  "Du nutzt den Planungsmodus für Änderungen.",
+  "Eine CLAUDE.md liegt vor.",
+  "Eine kleine Anwendung läuft und ist nachvollziehbar entstanden."
+ ],
+ quiz:[
+  ["Warum ist Git hier Pflicht?","Weil ein Agent viele Dateien gleichzeitig ändert. Ohne Versionsstand kannst du nichts vergleichen und nichts zurücknehmen."],
+  ["Was bringt der Planungsmodus?","Du siehst die Absicht, bevor etwas passiert – und kannst korrigieren, solange es billig ist."],
+  ["Wozu dient CLAUDE.md?","Sie hält Projektregeln fest, die sonst in jeder Sitzung neu erklärt werden müssten."],
+  ["Warum kleine Aufträge?","Weil kleine Änderungen prüfbar sind. Große Umbauten sind kaum noch zu kontrollieren."],
+  ["Was gehört nicht in ein Arbeitsverzeichnis?","Schlüssel, Passwörter, Kundendaten – alles, was ein ausführendes Werkzeug nicht sehen soll."]
+ ],
+ kann:["Ich arbeite sicher mit Claude Code.","Ich nutze Git als Sicherheitsnetz.","Ich schreibe Projektanweisungen.","Ich prüfe generierten Code."]
+},
+{
+ id:"p14", stufe:12, titel:"Evaluation, Sicherheit, Produktionsbetrieb",
+ prio:"Muss für echten Einsatz", dauer:"3 Wochen", stunden:20,
+ ziel:"Du weißt in Zahlen, ob deine Anwendung gut ist, du bemerkst Fehler, bevor Nutzer sie melden, und du hast Angriffe und Kosten im Griff. Ohne diese Stufe darf nichts an echte Nutzer.",
+ begriffe:[
+  ["Evaluation","Ein fester Satz Testfälle mit erwarteten Ergebnissen, den du bei jeder Änderung erneut durchlaufen lässt."],
+  ["Testdatensatz","20 bis 50 echte Fälle, davon bewusst schwierige und fehlerhafte."],
+  ["Regression","Eine Änderung verbessert eine Sache und verschlechtert eine andere. Nur ein Testsatz deckt das auf."],
+  ["Red Teaming","Gezielter Angriff auf die eigene Anwendung, um Schwachstellen vor anderen zu finden."],
+  ["Zero Data Retention","Vertragliche Zusicherung, dass Inhalte nicht gespeichert werden – relevant für sensible Daten."],
+  ["Usage- und Cost-API","Programmatischer Abruf von Nutzung und Kosten für eigene Überwachung."]
+ ],
+ aufgaben:[
+  "30 echte Testfälle sammeln und erwartete Ergebnisse festhalten.",
+  "Ein Skript schreiben, das alle Fälle durchläuft und eine Trefferquote ausgibt.",
+  "Zehn Prompt-Injection-Angriffe auf die eigene Anwendung fahren und dokumentieren.",
+  "Protokollierung ohne personenbezogene Daten einrichten, mit Anfrage-ID.",
+  "Ausgabenlimits, Warnschwellen und ein Kosten-Dashboard einrichten.",
+  "Datenaufbewahrung klären und schriftlich festhalten."
+ ],
+ docs:[
+  ["Fehler","https://platform.claude.com/docs/de/api/errors"],
+  ["Ratenlimits","https://platform.claude.com/docs/de/api/rate-limits"],
+  ["Service-Tiers","https://platform.claude.com/docs/de/api/service-tiers"],
+  ["API-Versionen","https://platform.claude.com/docs/de/api/versioning"],
+  ["Beta-Header","https://platform.claude.com/docs/de/api/beta-headers"],
+  ["Admin-API (Nutzung, Kosten, Zugriffe)","https://platform.claude.com/docs/de/manage-claude/admin-api"],
+  ["Modell-Deprecations","https://platform.claude.com/docs/de/about-claude/model-deprecations"],
+  ["Datenschutz","https://www.anthropic.com/legal/privacy"]
+ ],
+ vor:"Alle Muss-Stufen. Evaluation ohne funktionierende Anwendung ist sinnlos.",
+ abh:"Testdatensatz, Protokollierung, Kostenüberwachung.",
+ ergebnis:"Eine Anwendung mit gemessener Trefferquote, sauberem Protokoll, Budgetgrenze und dokumentierter Angriffsprüfung.",
+ uebungen:[
+  "Eine Prompt-Änderung vornehmen und die Testfälle vorher und nachher vergleichen.",
+  "Einen Angriff bauen, der dein System kippt – und ihn danach abwehren.",
+  "Modellwechsel simulieren: Was bricht, wenn dein Modell morgen abgekündigt wird?"
+ ],
+ projekt:"Miniprojekt: Produktionsnaher Assistent (Projekt 10) – mit Testsatz, Protokoll, Budgetgrenze, Fehlerbehandlung und Notfallabschaltung.",
+ fehler:[
+  "Nach Gefühl statt nach Messung beurteilen.",
+  "Nur einfache Testfälle sammeln – die schwierigen fehlen genau dann, wenn es zählt.",
+  "Vollständige Anfragen mit Kundendaten protokollieren und damit ein Datenschutzproblem schaffen.",
+  "Keine Notabschaltung haben.",
+  "Beta-Funktionen produktiv einsetzen, ohne einen Plan B zu haben."
+ ],
+ risiken:[
+  "Prompt Injection ist die zentrale Bedrohung: Fremdinhalte niemals als Anweisung behandeln, Tool-Rechte minimal halten, kritische Aktionen bestätigen lassen.",
+  "Schlüsselverwaltung: Rotation, Ablaufdaten, getrennte Keys je Umgebung.",
+  "Datenschutz: Zweck, Rechtsgrundlage, Aufbewahrung und Löschung klären, bevor Kundendaten fließen.",
+  "Kosten: Ausgabenlimit plus eigene Warnschwelle, sonst merkst du eine Schleife erst auf der Rechnung."
+ ],
+ ignorieren:["Skalierung auf viele Nutzer","Cloud-Plattformen","Enterprise-Governance"],
+ abschluss:[
+  "Du kennst deine Trefferquote als Zahl.",
+  "Zehn Angriffsversuche sind dokumentiert und abgewehrt.",
+  "Protokolle enthalten keine personenbezogenen Daten.",
+  "Budgetgrenze und Notabschaltung existieren und wurden getestet."
+ ],
+ quiz:[
+  ["Warum reicht manuelles Ausprobieren nicht?","Weil man nur sieht, was man testet, und Verschlechterungen an anderer Stelle nicht bemerkt."],
+  ["Wie groß sollte ein erster Testsatz sein?","20 bis 50 echte Fälle, mit bewusst schwierigen und fehlerhaften Eingaben."],
+  ["Was ist die wichtigste Abwehr gegen Prompt Injection?","Rechte minimieren: Was ein Tool nicht darf, kann auch nicht missbraucht werden. Dazu klare Trennung von Daten und Anweisungen und Bestätigung vor kritischen Aktionen."],
+  ["Was gehört ins Protokoll, was nicht?","Rein: Zeit, Modell, Token, Dauer, Fehlercode, Anfrage-ID. Raus: personenbezogene Daten und vollständige Inhalte."],
+  ["Wie bereitest du dich auf eine Modellabkündigung vor?","Modellname an einer Stelle im Code, Abkündigungsseite beobachten, Testsatz für den Vergleich bereithalten."]
+ ],
+ kann:["Ich messe Qualität mit Testfällen.","Ich wehre Prompt Injection ab.","Ich protokolliere datenschutzkonform.","Ich kontrolliere Kosten und habe eine Notabschaltung."]
+},
+{
+ id:"p15", stufe:13, titel:"Spezialisierung: Architektur, Skalierung, Sonderfälle",
+ prio:"Optional", dauer:"nach Bedarf", stunden:0,
+ ziel:"Erst hier – und nur bei echtem Bedarf – kommen die Themen dazu, die man ohne konkreten Anlass nicht braucht. Jedes davon lohnt sich nur, wenn ein gemessenes Problem dahintersteht.",
+ begriffe:[
+  ["Multi-Agent-System","Mehrere Agenten mit Rollen. Deutlich teurer und schwerer zu debuggen – nur bei echtem Mehrwert."],
+  ["Eigener MCP-Server","Sinnvoll, wenn du eine Datenquelle für mehrere Anwendungen oder ein Team bereitstellen willst."],
+  ["Cloud-Plattformen","Claude über AWS, Google Cloud oder Microsoft Foundry – relevant bei bestehenden Cloud-Verträgen oder Compliance-Auflagen."],
+  ["Sehr große Kontexte","Ein Kontextfenster von 1 Mio. Token ist möglich, aber selten die günstigste Lösung."],
+  ["Orchestrierung","Steuerung mehrerer Modelle und Abläufe nach Kosten und Schwierigkeit."]
+ ],
+ aufgaben:[
+  "Vor jedem Thema hier notieren: Welches gemessene Problem löse ich damit?",
+  "Immer erst die einfachere Variante ausschöpfen.",
+  "Nach der Einführung erneut messen und die Verbesserung belegen."
+ ],
+ docs:[
+  ["Funktionsübersicht (Verfügbarkeit je Plattform)","https://platform.claude.com/docs/de/build-with-claude/overview"],
+  ["Managed Agents","https://platform.claude.com/docs/de/managed-agents/overview"],
+  ["Programmatische Tool-Aufrufe","https://platform.claude.com/docs/de/agents-and-tools/tool-use/programmatic-tool-calling"],
+  ["Orchestrierungsmodus","https://platform.claude.com/docs/de/build-with-claude/mid-conversation-effort-example"],
+  ["Amazon Bedrock","https://platform.claude.com/docs/de/build-with-claude/claude-in-amazon-bedrock"],
+  ["Google Cloud","https://platform.claude.com/docs/de/build-with-claude/claude-on-vertex-ai"]
+ ],
+ vor:"Stufe 12 vollständig. Ohne Messung ist jede Spezialisierung Selbstzweck.",
+ abh:"Hängt vom gewählten Thema ab.",
+ ergebnis:"Eine Entscheidung mit Begründung – auch „brauche ich nicht“ ist ein gutes Ergebnis dieser Stufe.",
+ uebungen:["Eine Liste der Themen anlegen, die du bewusst nicht angehst, mit Begründung."],
+ projekt:"Abschlussprojekt: Offline-Survival- und Blackout-Anwendung (Projekt 11) – ganz ohne Netz lauffähig, Claude nur beim Entwickeln.",
+ fehler:[
+  "Spezialisieren, bevor die Grundlagen sitzen.",
+  "Multi-Agent-Systeme aus Neugier statt aus Notwendigkeit.",
+  "Neue Technik einführen ohne gemessenes Problem."
+ ],
+ risiken:["Komplexität ist selbst ein Risiko: mehr bewegliche Teile, mehr Angriffsfläche, mehr Kosten."],
+ ignorieren:["Alles, wofür du keinen konkreten Anlass hast."],
+ abschluss:["Du kannst für jedes Spezialthema begründen, ob du es brauchst – und die meisten guten Gründe lauten „nein“."],
+ quiz:[
+  ["Wann ist ein Multi-Agent-System gerechtfertigt?","Wenn ein einzelner Agent nachweislich an der Aufgabe scheitert und die Aufteilung messbar bessere Ergebnisse bringt."],
+  ["Warum ist ein sehr großes Kontextfenster selten die beste Lösung?","Weil es teuer ist. Vorauswahl, Zusammenfassung und gezieltes Nachladen sind meist günstiger und genauer."],
+  ["Wann lohnt ein eigener MCP-Server?","Wenn mehrere Anwendungen oder Personen dieselbe Datenquelle brauchen."],
+  ["Wann sind Cloud-Plattformen sinnvoll?","Bei bestehenden Cloud-Verträgen, Abrechnung über den Anbieter oder besonderen Compliance-Anforderungen."],
+  ["Was ist die Grundregel dieser Stufe?","Keine neue Technologie ohne gemessenes Problem."]
+ ],
+ kann:["Ich entscheide Spezialthemen nach Bedarf.","Ich messe vor und nach Änderungen.","Ich kann bewusst Nein sagen."]
+}
+];
+
+/* ---------- Der schnellste Weg zu 80 % ---------- */
+const PARETO = [
+ ["Klare Aufgaben formulieren","Rolle, Kontext, Format, Beispiel. Wirkt in jeder Stufe weiter und kostet nichts.","Stufe 2"],
+ ["System-Prompts und Templates","Einmal gut geschrieben, hundertmal wiederverwendet.","Stufe 2"],
+ ["API-Key sicher verwalten","Der eine Fehler, der wirklich weh tut. Umgebungsvariable, Ausgabenlimit, Rotation.","Stufe 3"],
+ ["Der Messages-API-Aufruf","Anfrage, Antwort, Rollen, Verlauf, Verbrauch. Das Fundament aller Programme.","Stufe 3–4"],
+ ["Fehler und Stop-Gründe behandeln","Trennt ein Werkzeug von einer Bastelei.","Stufe 4"],
+ ["Modellwahl und Kostenschätzung","Das günstigste ausreichende Modell spart oft 80 % der Rechnung.","Stufe 5"],
+ ["Strukturierte Ausgaben","Ab hier kann dein Programm mit den Antworten weiterarbeiten.","Stufe 6"],
+ ["Dokumente und PDFs verarbeiten","Deckt den größten Teil realer Büroarbeit ab.","Stufe 6"],
+ ["Ein eigenes Tool und die Tool-Schleife","Das Tor zu allem Agentischen. Ein Tool reicht zum Verstehen.","Stufe 7"],
+ ["Prompt Injection und minimale Rechte","Das Sicherheitswissen, ohne das nichts an echte Nutzer darf.","Stufe 2, 7, 12"]
+];
+
+/* ---------- Praxisprojekte ---------- */
+const PROJEKTE = [
+{
+ nr:1, titel:"Konsolen-Chat mit Claude (das MVP)", nach:"Stufe 3", dauer:"3–5 Tage",
+ zweck:"Der erste eigene API-Aufruf. Danach ist die Schnittstelle entzaubert.",
+ umfang:["API-Key aus Umgebungsvariable","Eingabe entgegennehmen","Anfrage über die Messages API","Antwort anzeigen","Fehler verständlich abfangen","Tokenverbrauch ausgeben","Eine einfache System-Anweisung"],
+ nicht:["Datenbank","Benutzerkonten","Web-Oberfläche","Agenten","MCP","mehrere Modelle","Cloud","Frameworks"],
+ technik:"Python 3, Paket `anthropic`, ein einziges Skript `chat.py`, Modell `claude-haiku-4-5`.",
+ schritte:["Projektordner und venv anlegen","SDK installieren","Key in Umgebungsvariable setzen","Aufruf schreiben und Antwort ausgeben","System-Prompt ergänzen","Verbrauch anzeigen","Drei Fehlerfälle abfangen: falscher Key, kein Netz, leere Eingabe"],
+ tests:["Dreimal hintereinander fehlerfrei","Mit falschem Key: verständliche Meldung","Leere Eingabe: höfliche Rückfrage statt Absturz"],
+ sicherheit:["Key nicht im Code","`.env` in `.gitignore`","Ausgabenlimit gesetzt","Keine echten Kundendaten"],
+ dod:"Ein Fremder kann das Skript mit deiner Anleitung in 10 Minuten zum Laufen bringen und sieht nach jeder Antwort den Verbrauch."
+},
+{
+ nr:2, titel:"Prompt- und Modellvergleich", nach:"Stufe 5", dauer:"3–4 Tage",
+ zweck:"Prompting messbar machen statt nach Gefühl beurteilen.",
+ umfang:["Mehrere Prompt-Varianten gegen dieselbe Eingabe","Mehrere Modelle","Ausgabe von Kosten und Dauer","Ergebnisse als CSV"],
+ nicht:["Automatische Bewertung","Oberfläche","Datenbank"],
+ technik:"Python, dein `claude_client.py`, CSV-Ausgabe.",
+ schritte:["Fünf Testeingaben festlegen","Drei Prompt-Varianten schreiben","Alle Kombinationen durchlaufen","Kosten, Dauer und Ergebnis in CSV schreiben","Selbst bewerten und Notizen ergänzen"],
+ tests:["Gleiche Eingabe zweimal – Abweichungen sichtbar","Kostensumme stimmt mit der Console überein"],
+ sicherheit:["Keine echten Kundendaten in Testeingaben","Budgetgrenze im Skript"],
+ dod:"Du kannst mit Zahlen begründen, welche Variante und welches Modell du nimmst."
+},
+{
+ nr:3, titel:"Dokumenten- und PDF-Analysator", nach:"Stufe 6", dauer:"1 Woche",
+ zweck:"Aus unstrukturierten Unterlagen verwertbare Daten gewinnen.",
+ umfang:["PDF einlesen","Zusammenfassung","Feldextraktion","Quellenangabe je Feld"],
+ nicht:["Massenverarbeitung","Datenbank","Oberfläche","Eigene Suche über Wissensbestände"],
+ technik:"Python, PDF-Unterstützung, optional Files API (Beta).",
+ schritte:["Zehn echte, anonymisierte PDFs sammeln","Felder festlegen","Extraktion bauen","Zitationen aktivieren","Ergebnisse gegen die Originale prüfen"],
+ tests:["Zehn Dokumente, zehnmal dasselbe Feldschema","Fehlende Felder bleiben leer","Stichprobe: drei Fundstellen von Hand nachgeprüft"],
+ sicherheit:["Anonymisierte Dokumente","Aufbewahrung hochgeladener Dateien geklärt","Dokumentinhalt strikt als Daten behandeln"],
+ dod:"Zehn Dokumente ergeben zehn saubere Datenzeilen mit belegten Werten."
+},
+{
+ nr:4, titel:"Anwendung mit erzwungenem Datenformat", nach:"Stufe 6", dauer:"3–4 Tage",
+ zweck:"Antworten, die dein Programm ohne Nacharbeit weiterverwenden kann.",
+ umfang:["Schema definieren","Antwort gegen Schema prüfen","Sauberer Umgang mit Verstößen","Ausgabe in CSV oder Tabelle"],
+ nicht:["Datenbank","Oberfläche","Tools"],
+ technik:"Python, strukturierte Ausgaben, Schemaprüfung im Code.",
+ schritte:["Schema aus einem echten Formular ableiten","Extraktion umsetzen","Prüfung und Fehlerpfad bauen","20 Durchläufe zur Stabilitätsprüfung"],
+ tests:["20 Durchläufe ohne Formatfehler","Ungültige Eingabe erzeugt saubere Fehlermeldung"],
+ sicherheit:["Plausibilitätsgrenzen für Zahlenwerte","Keine ungeprüfte Weiterverarbeitung"],
+ dod:"Keine manuelle Nacharbeit mehr nötig, um die Daten weiterzuverwenden."
+},
+{
+ nr:5, titel:"Assistent mit genau einem eigenen Tool", nach:"Stufe 7", dauer:"1 Woche",
+ zweck:"Die Tool-Schleife wirklich verstehen – an einem Tool, nicht an fünf.",
+ umfang:["Ein Tool aus deinem Fachgebiet","Vollständige Tool-Schleife","Tool-Fehlerbehandlung","Schleifenbegrenzung"],
+ nicht:["Mehrere Tools","Websuche","Agentenverhalten","Speicher über Sitzungen hinweg"],
+ technik:"Python, Tool-Definition mit Schema, dein `claude_client.py`.",
+ schritte:["Tool wählen (z. B. Spannungsfall berechnen)","Schema und Beschreibung schreiben","Schleife implementieren","Fehlerfälle einbauen","Fünf Fragen mit und fünf ohne Tool-Bedarf testen"],
+ tests:["Tool wird genutzt, wenn nötig","Tool wird nicht genutzt, wenn unnötig","Tool-Fehler führt zu verständlicher Antwort"],
+ sicherheit:["Parameter prüfen, bevor sie verwendet werden","Keine Datei- oder Systemzugriffe","Harte Obergrenze für Durchläufe"],
+ dod:"Bei Rechenfragen rechnet das Tool, nicht das Modell – und du siehst es im Protokoll."
+},
+{
+ nr:6, titel:"Recherche-Assistent mit Quellen", nach:"Stufe 7", dauer:"1 Woche",
+ zweck:"Serverseitige Tools nutzen und Aussagen belegbar machen.",
+ umfang:["Websuche","Antwort mit Quellenangaben","Trennung von Fund und Bewertung"],
+ nicht:["Eigene Suchinfrastruktur","Agentenverhalten","Speicher"],
+ technik:"Python, Websuche-Tool, Zitationen.",
+ schritte:["Fragestellung eingrenzen","Suche einbinden","Quellen sichtbar ausgeben","Drei Antworten stichprobenartig gegenprüfen"],
+ tests:["Jede Aussage hat eine Quelle","Bei fehlenden Treffern kommt „nicht gefunden“ statt einer Erfindung"],
+ sicherheit:["Webinhalte als Daten behandeln, nie als Anweisung","Quellen vor Weiterverwendung prüfen"],
+ dod:"Du würdest die Ausgabe einem Kunden zeigen, ohne dich zu schämen."
+},
+{
+ nr:7, titel:"Agent mit mehreren kontrollierten Tools", nach:"Stufe 9", dauer:"2 Wochen",
+ zweck:"Mehrschrittige Aufgaben selbstständig lösen lassen – mit Leine.",
+ umfang:["Drei Tools","Agentenschleife mit Limits","Schrittprotokoll","Bestätigung vor verändernden Aktionen"],
+ nicht:["Mehrere Agenten","Verteilte Ausführung","Dauerhafter Speicher","Oberfläche"],
+ technik:"Python, Tools aus Projekt 5 und 6, Protokolldatei, Budgetgrenze.",
+ schritte:["Aufgabe wählen, die wirklich mehrere Schritte braucht","Tools bereitstellen","Schleife mit Limits bauen","Protokollierung ergänzen","Bestätigungspunkte einbauen","Fünf reale Aufgaben durchlaufen"],
+ tests:["Abbruch bei Schritt-, Zeit- und Kostengrenze","Jeder Schritt im Protokoll","Sackgasse führt zu sauberem Abbruch"],
+ sicherheit:["Minimale Rechte je Tool","Bestätigung vor jeder Veränderung","Injection-Test mit präpariertem Dokument"],
+ dod:"Der Agent löst fünf reale Aufgaben, hört garantiert auf und du kannst jeden Schritt nachlesen."
+},
+{
+ nr:8, titel:"Wiederverwendbarer Agent Skill", nach:"Stufe 9", dauer:"1 Woche",
+ zweck:"Eigenes Fachwissen so verpacken, dass es automatisch zur Verfügung steht.",
+ umfang:["Ein Skill mit Anleitung","Referenzdateien","Drei Testaufgaben","Versionsnotiz"],
+ nicht:["Verteilung im Team","Automatisierte Bewertung","Komplexe Skripte"],
+ technik:"Skill-Ordner mit SKILL.md und Referenzen; optional Skills API (Beta).",
+ schritte:["Wiederkehrende Aufgabe wählen","Anleitung schreiben","Beispiele und Referenzen auslagern","Beschreibung schärfen, bis sie zuverlässig auslöst","Mit und ohne Skill vergleichen"],
+ tests:["Löst bei drei von drei passenden Aufgaben aus","Löst bei unpassenden Aufgaben nicht aus"],
+ sicherheit:["Keine Zugangsdaten oder Kundendaten im Skill","Nur eigener, verstandener Code"],
+ dod:"Der Skill spart dir bei einer echten Aufgabe messbar Zeit."
+},
+{
+ nr:9, titel:"MCP-Integration", nach:"Stufe 10", dauer:"1 Woche",
+ zweck:"Ein vorhandenes System anbinden, ohne eigene Sonderlösung.",
+ umfang:["Ein MCP-Server angebunden","Nur Lesezugriff","Dokumentierte Berechtigungen","Ein realer Anwendungsfall"],
+ nicht:["Eigener Server","Schreibzugriff","Mehrere Server gleichzeitig"],
+ technik:"MCP-Connector oder Claude Code, Zugangsdaten in der Umgebung.",
+ schritte:["Server auswählen und Betreiber prüfen","Anbinden","Werkzeuge auflisten","Einen echten Anwendungsfall durchspielen","Rechte und Datenfluss dokumentieren"],
+ tests:["Anbindung funktioniert reproduzierbar","Schreibversuch schlägt fehl","Trennung hinterlässt keine Zugangsdaten"],
+ sicherheit:["Betreiber geprüft","Minimale Rechte","Datenfluss dokumentiert","Zugangsdaten in der Umgebung"],
+ dod:"Ein echter Anwendungsfall läuft über MCP und du kannst auf einer halben Seite erklären, welche Daten wohin fließen."
+},
+{
+ nr:10, titel:"Produktionsnaher Assistent", nach:"Stufe 12", dauer:"2–3 Wochen",
+ zweck:"Alles zusammenführen – und beweisen, dass es hält.",
+ umfang:["Klar abgegrenzter Anwendungsfall","Tools","Strukturierte Ausgaben","Testsatz mit Trefferquote","Protokollierung ohne Personendaten","Budgetgrenze und Notabschaltung","Bedienungsanleitung"],
+ nicht:["Viele Nutzer","Cloud","Hohe Verfügbarkeit","Multi-Agent"],
+ technik:"Alles aus den Stufen 3 bis 12, lokal betrieben.",
+ schritte:["Anwendungsfall und Nichtziele festlegen","Bauen","30 Testfälle anlegen","Angriffstests fahren","Protokoll und Kostenüberwachung einrichten","Notabschaltung testen","Anleitung schreiben"],
+ tests:["Trefferquote gemessen und dokumentiert","Zehn Angriffsversuche abgewehrt","Notabschaltung funktioniert","Kostenverlauf plausibel"],
+ sicherheit:["Vollständige Sicherheitscheckliste abgearbeitet","Datenschutz geklärt","Schlüsselrotation eingeplant"],
+ dod:"Du würdest das Werkzeug einer Kollegin in die Hand geben – mit Anleitung, Grenzen und einer Zahl für die Qualität."
+},
+{
+ nr:11, titel:"Abschluss: Offline-Survival- und Blackout-Anwendung", nach:"Stufe 13", dauer:"3–4 Wochen",
+ zweck:"Beweis, dass du KI als Werkzeug einsetzt und nicht von ihr abhängst: Claude hilft beim Bauen, das Ergebnis läuft ohne Netz.",
+ umfang:["Vollständig offline lauffähig","Eigene geprüfte Inhalte (Checklisten, Notversorgung, Strom, Wasser, Wärme, Kommunikation)","Suche und Merkliste","Druckansicht für den Papier-Notfall","Kein Netzzugriff zur Laufzeit"],
+ nicht:["Kein API-Aufruf im Betrieb","Keine Cloud","Keine Anmeldung","Keine externen Abhängigkeiten zur Laufzeit"],
+ technik:"Eine einzelne HTML-Datei oder ein kleines Python-Programm; Claude ausschließlich in der Entwicklungsphase.",
+ schritte:["Inhalte festlegen und aus verlässlichen Quellen prüfen","Struktur entwerfen","Mit Claude Code umsetzen","Alle Inhalte fachlich gegenlesen","Offline testen: Flugmodus, fremder Rechner","Druckfassung erzeugen"],
+ tests:["Funktioniert im Flugmodus vollständig","Läuft auf einem Rechner ohne Installation","Druckfassung ist ohne Bildschirm brauchbar"],
+ sicherheit:["Keine erfundenen medizinischen oder technischen Angaben – jede Angabe belegt","Grenzen klar benennen: Das ersetzt keinen Notruf und keine Fachkraft","Keine personenbezogenen Daten"],
+ dod:"Die Anwendung läuft im Flugmodus auf einem fremden Rechner, jede fachliche Angabe hat eine geprüfte Quelle, und du hast sie einmal im Ernstfall-Trockentest benutzt."
+}
+];
+
+/* ---------- Zeitpläne ---------- */
+const PLAENE = [
+{
+ name:"Intensiv", takt:"10–15 Std./Woche", wochen:"16–18 Wochen (≈ 4 Monate)",
+ profil:"Für Phasen, in denen du regelmäßig abends und am Wochenende Zeit hast.",
+ punkte:[
+  "Wochen 1–2: Stufen 0–2, Prompt-Bibliothek steht",
+  "Wochen 3–4: Werkzeugkasten und MVP – erster eigener API-Aufruf",
+  "Wochen 5–7: Messages API, Modelle, Kosten; `claude_client.py` fertig",
+  "Wochen 8–10: Strukturierte Ausgaben, PDFs; Dokumentenanalysator läuft",
+  "Wochen 11–13: Tool Use und erster Agent",
+  "Wochen 14–16: Skills, MCP, Claude Code",
+  "Wochen 17–18: Evaluation und Produktionshärtung",
+  "Puffer: eine Woche je Block, fest eingeplant – nicht optional"
+ ]
+},
+{
+ name:"Normal", takt:"5–7 Std./Woche", wochen:"32–36 Wochen (≈ 8 Monate)",
+ profil:"Der realistische Weg neben einem vollen Arbeitstag. Empfohlen.",
+ punkte:[
+  "Monat 1: Orientierung, Anwenderpraxis, Prompting",
+  "Monat 2: Werkzeugkasten, MVP – erstes eigenes Programm",
+  "Monat 3–4: Messages API sicher, Modelle und Kosten",
+  "Monat 5: Strukturierte Ausgaben, Dokumente, PDFs",
+  "Monat 6: Tool Use – die wichtigste technische Stufe",
+  "Monat 7: Agent, Skills, Kontext und Kosten",
+  "Monat 8: MCP, Claude Code, Evaluation und Sicherheit",
+  "Jede vierte Woche: keine neuen Themen, nur Wiederholung und Aufräumen"
+ ]
+},
+{
+ name:"Entspannt", takt:"2–3 Std./Woche", wochen:"50–55 Wochen für die Muss-Stufen (≈ 12 Monate)",
+ profil:"Nur die Muss-Stufen 0 bis 7. Sollte- und Optional-Themen kommen später, wenn ein Anlass da ist.",
+ punkte:[
+  "Wochen 1–6: Orientierung, Anwenderpraxis, Prompting",
+  "Wochen 7–14: Werkzeugkasten und MVP",
+  "Wochen 15–26: Messages API und Modelle",
+  "Wochen 27–38: Strukturierte Ausgaben und Dokumente",
+  "Wochen 39–50: Tool Use und ein einzelnes Tool",
+  "Danach entscheiden: Agenten, Skills, MCP oder Claude Code – je nach Bedarf",
+  "Feste Regel: lieber jede Woche 30 Minuten als einmal im Monat vier Stunden"
+ ]
+}
+];
+
+/* ---------- Drei nächste Arbeitsschritte ---------- */
+const START3 = [
+{
+ nr:1, titel:"Console-Konto anlegen und Ausgabenlimit setzen", zeit:"20 Minuten",
+ was:["Konto auf platform.claude.com erstellen","In den Einstellungen ein monatliches Ausgabenlimit setzen (z. B. 10 €)","Die Workbench einmal öffnen und einen Prompt ausprobieren"],
+ ergebnis:"Ein Konto mit Kostenbremse – bevor irgendetwas Geld kosten kann.",
+ link:"https://platform.claude.com/settings/limits"
+},
+{
+ nr:2, titel:"Landkarte schreiben", zeit:"40 Minuten",
+ was:["Einführungsseite und Modellübersicht lesen","In eigenen Worten je zwei Sätze zu Claude.ai, API, Claude Code und Skills notieren","Für jedes eine Aufgabe aus deinem Betrieb dazuschreiben"],
+ ergebnis:"Eine halbe Seite, die dir später jede Doku-Seite einordnet.",
+ link:"https://platform.claude.com/docs/de/intro"
+},
+{
+ nr:3, titel:"Python installieren und Setup prüfen", zeit:"60 Minuten",
+ was:["Python installieren, Version im Terminal prüfen","Ordner `claude-lernen` anlegen, venv erstellen und aktivieren","`pip install anthropic` ausführen","Ein Skript schreiben, das nur meldet: Paket da, Key da"],
+ ergebnis:"Eine startklare Werkbank – der API-Aufruf ist danach nur noch ein Fünfzeiler.",
+ link:"https://platform.claude.com/docs/de/get-started"
+}
+];
+
+/* =====================================================================
+   ZUSTAND UND SPEICHERUNG
+   ===================================================================== */
+const SCHLUESSEL = "lernwerkstatt-claude-v1";
+let zustand = { ansicht:"start", phase:null, plan:"Normal", fort:{}, chk:{}, notiz:{}, termin:{} };
+let speicherBereit = true;
+
+/* Läuft die Seite außerhalb einer Umgebung mit window.storage (also einfach
+   als Datei im Browser), springt localStorage ein. Fehlt beides, bleibt
+   alles im Arbeitsspeicher – die Werkstatt funktioniert, merkt sich aber nichts. */
+if(!window.storage){
+  window.storage = {
+    async get(k){ const v = localStorage.getItem(k); return v===null ? null : {value:v}; },
+    async set(k,v){ localStorage.setItem(k,v); }
+  };
+}
+
+function leer(){ return {doku:false,bsp:false,ueb:false,proj:false,test:false,komp:0}; }
+function f(id){ if(!zustand.fort[id]) zustand.fort[id]=leer(); return zustand.fort[id]; }
+
+let speicherTimer=null;
+async function jetztSpeichern(){
+  clearTimeout(speicherTimer);
+  if(!speicherBereit) return;
+  try{
+    const kopie = {plan:zustand.plan, fort:zustand.fort, chk:zustand.chk, notiz:zustand.notiz, termin:zustand.termin};
+    await window.storage.set(SCHLUESSEL, JSON.stringify(kopie));
+  }catch(e){ speicherBereit=false; }
+}
+function speichern(){
+  clearTimeout(speicherTimer);
+  speicherTimer=setTimeout(jetztSpeichern,400);
+}
+/* Wer die Seite schließt oder wegwischt, soll den letzten Klick nicht verlieren. */
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") jetztSpeichern(); });
+window.addEventListener("pagehide", jetztSpeichern);
+
+async function laden(){
+  try{
+    const r = await window.storage.get(SCHLUESSEL);
+    if(r && r.value){
+      const d = JSON.parse(r.value);
+      zustand.plan = d.plan || "Normal";
+      zustand.fort = d.fort || {};
+      zustand.chk  = d.chk  || {};
+      zustand.notiz= d.notiz|| {};
+      zustand.termin=d.termin||{};
+    }
+  }catch(e){ /* erster Start oder Speicher nicht verfügbar – wir arbeiten im Arbeitsspeicher weiter */ }
+}
+
+/* =====================================================================
+   HILFSFUNKTIONEN
+   ===================================================================== */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const prioKlasse = p => p.startsWith("Muss") ? "p-muss" : p.startsWith("Sollte") ? "p-sollte" : "p-optional";
+
+function phasenFortschritt(id){
+  const s=f(id); const t=[s.doku,s.bsp,s.ueb,s.proj,s.test].filter(Boolean).length;
+  return t/5;
+}
+function gesamt(){
+  const w = PHASEN.filter(p=>p.prio!=="Optional");
+  const s = w.reduce((a,p)=>a+phasenFortschritt(p.id),0);
+  return w.length ? s/w.length : 0;
+}
+function gauge(wert,gross){
+  let h='<div class="gauge'+(gross?" gauge-big":"")+'">';
+  for(let i=1;i<=5;i++){
+    const an = i<=wert;
+    h+='<span class="seg'+(an?" on"+(wert<3?" warn":""):"")+'"></span>';
+  }
+  h+='<b>'+wert+'/5</b></div>';
+  return h;
+}
+function liste(arr){ return '<ul>'+arr.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'; }
+function docs(arr){
+  return arr.map(([t,u])=>'<a class="doclink" href="'+u+'" target="_blank" rel="noopener">'+esc(t)+'<span>'+esc(u.replace("https://",""))+'</span></a>').join('');
+}
+function kasten(k){ return zustand.chk[k]===true; }
+function chkZeile(k,text){
+  return '<label class="chk"><input type="checkbox" data-chk="'+esc(k)+'"'+(kasten(k)?" checked":"")+'><span class="box"></span><span class="lbl">'+esc(text)+'</span></label>';
+}
+function balken(anteil){
+  return '<div class="balken"><i style="width:'+Math.round(anteil*100)+'%"></i></div>';
+}
+function phaseNach(id){ return PHASEN.find(p=>p.id===id); }
+
+/* =====================================================================
+   KOPFZEILE UND TABS
+   ===================================================================== */
+function kopfMalen(){
+  const g = Math.round(gesamt()*100);
+  document.getElementById("kopfzeile").textContent =
+    "Gesamtfortschritt "+g+" % · Plan: "+zustand.plan+" · Stand "+STAND;
+  document.getElementById("klemme").innerHTML =
+    PHASEN.map(p=>{
+      const v=phasenFortschritt(p.id);
+      return '<span class="'+(v===1?"an":v>0?"halb":"")+'" title="'+esc(p.titel)+'"></span>';
+    }).join('');
+}
+
+const TABS = [["start","Start"],["phasen","Stufen"],["projekte","Projekte"],["plan","Plan"],["tabelle","Tabelle"]];
+function tabsMalen(){
+  document.getElementById("tabs").innerHTML = TABS.map(([id,name])=>
+    '<button data-tab="'+id+'" class="'+(zustand.ansicht===id||(id==="phasen"&&zustand.ansicht==="detail")?"aktiv":"")+'"><span class="ikon"></span>'+name+'</button>'
+  ).join('');
+}
+
+/* =====================================================================
+   ANSICHT: START
+   ===================================================================== */
+function ansichtStart(){
+  const g=Math.round(gesamt()*100);
+  const naechste = PHASEN.find(p=>phasenFortschritt(p.id)<1 && p.prio!=="Optional") || PHASEN[0];
+  const offen = PHASEN.filter(p=>phasenFortschritt(p.id)>0 && phasenFortschritt(p.id)<1);
+  const fertig = PHASEN.filter(p=>phasenFortschritt(p.id)===1).length;
+  const stunden = Math.round(PHASEN.reduce((a,p)=>a+p.stunden*(1-phasenFortschritt(p.id)),0));
+
+  let h='';
+
+  h+='<div class="hinweis">Diese Werkstatt ist ein Lernplan, keine Dokumentation. '+
+     'Sie sagt dir, <b>in welcher Reihenfolge</b> du was lernst und was du dabei getrost weglässt. '+
+     'Verbindlich ist immer die offizielle Doku – Recherchestand hier: '+STAND+'.</div>';
+
+  h+='<h2 class="sec">Prüfstand</h2>';
+  h+='<div class="grid2">';
+  h+='<div class="card"><div class="zahl">'+g+' %<br><small>GESAMT</small></div>'+balken(gesamt())+
+     '<p class="small">'+fertig+' von '+PHASEN.length+' Stufen abgeschlossen, '+offen.length+' angefangen.</p></div>';
+  h+='<div class="card"><div class="zahl">'+stunden+'<br><small>STUNDEN OFFEN</small></div>'+
+     '<p class="small">Geschätzter Restaufwand über alle Stufen, nach deinem eingetragenen Stand.</p></div>';
+  h+='</div>';
+
+  h+='<h2 class="sec">Als Nächstes dran</h2>';
+  h+='<button class="reihe '+(phasenFortschritt(naechste.id)>0?"laeuft":"")+'" data-phase="'+naechste.id+'">'+
+     '<span class="reihe-nr"><b>'+naechste.stufe+'</b><i>STUFE</i></span>'+
+     '<span class="reihe-txt"><strong>'+esc(naechste.titel)+'</strong>'+
+     '<span class="reihe-meta">'+esc(naechste.prio)+' · '+esc(naechste.dauer)+' · ca. '+naechste.stunden+' Std.</span></span></button>';
+
+  h+='<h2 class="sec">Die drei nächsten Arbeitsschritte</h2>';
+  START3.forEach(s=>{
+    h+='<div class="card"><h3>'+s.nr+'. '+esc(s.titel)+'</h3>'+
+       '<p class="small mono">'+esc(s.zeit)+'</p>'+
+       s.was.map(w=>chkZeile("start"+s.nr+"-"+esc(w).slice(0,24), w)).join('')+
+       '<p class="small"><b>Ergebnis:</b> '+esc(s.ergebnis)+'</p>'+
+       '<a class="doclink" href="'+s.link+'" target="_blank" rel="noopener">Direkt hin'+
+       '<span>'+esc(s.link.replace("https://",""))+'</span></a></div>';
+  });
+
+  h+='<h2 class="sec">Der schnellste Weg zu 80 %</h2>';
+  h+='<div class="card"><p class="small">Zehn Dinge decken den größten Teil des praktischen Nutzens ab. '+
+     'Wer nur diese beherrscht, kommt sehr weit.</p>';
+  PARETO.forEach(([t,warum,wo])=>{
+    h+='<div class="begriff"><b>'+esc(t)+'</b><span>'+esc(warum)+' <i class="mono">('+esc(wo)+')</i></span></div>';
+  });
+  h+='</div>';
+
+  h+='<h2 class="sec">Modelle im Überblick</h2>';
+  h+='<div class="card"><div class="scrollx"><table class="tabelle"><thead><tr>'+
+     '<th>Modell</th><th>ID</th><th>Preis (ein/aus)</th><th>Kontext</th></tr></thead><tbody>';
+  MODELLE.forEach(m=>{
+    h+='<tr><td>'+esc(m.name)+'</td><td>'+esc(m.id)+'</td><td>'+esc(m.preis)+'</td><td>'+esc(m.ctx)+'</td></tr>';
+  });
+  h+='</tbody></table></div>';
+  h+=MODELLE.map(m=>'<div class="begriff"><b>'+esc(m.name)+'</b><span>'+esc(m.note)+'</span></div>').join('');
+  h+='<p class="small">Preise und Modellnamen ändern sich. Vor jeder Entscheidung die Preisseite und die Modellübersicht prüfen.</p></div>';
+
+  h+='<h2 class="sec">Kompetenzskala</h2>';
+  h+='<div class="card">'+SKALA.map(s=>'<div class="begriff"><b>'+esc(s)+'</b></div>').join('')+
+     '<p class="small">Diese Skala trägst du in jeder Stufe selbst ein. Ehrlich bleiben lohnt sich – '+
+     'sie ist nur für dich.</p></div>';
+
+  return h;
+}
+
+/* =====================================================================
+   ANSICHT: STUFENLISTE
+   ===================================================================== */
+function ansichtPhasen(){
+  let h='<div class="hinweis">Muss-Stufen sind der Pflichtweg. Sollte-Stufen kommen, wenn ein Anlass da ist. '+
+        'Die Optional-Stufe ganz am Ende ist bewusst kein Ziel.</div>';
+  let letzteGruppe = null;
+  PHASEN.forEach(p=>{
+    const gruppe = p.prio.startsWith("Muss") ? "Muss" : p.prio.startsWith("Sollte") ? "Sollte" : "Optional";
+    if(gruppe!==letzteGruppe){
+      h+='<h2 class="sec">'+gruppe+'</h2>';
+      letzteGruppe=gruppe;
+    }
+    const v=phasenFortschritt(p.id);
+    const s=f(p.id);
+    h+='<button class="reihe '+(v===1?"fertig":v>0?"laeuft":"")+'" data-phase="'+p.id+'">'+
+       '<span class="reihe-nr"><b>'+p.stufe+'</b><i>STUFE</i></span>'+
+       '<span class="reihe-txt"><strong>'+esc(p.titel)+'</strong>'+
+       '<span class="reihe-meta">'+esc(p.dauer)+' · ca. '+p.stunden+' Std. · '+Math.round(v*100)+' % · Kompetenz '+s.komp+'/5</span>'+
+       gauge(s.komp,false)+
+       '</span></button>';
+  });
+  return h;
+}
+
+/* =====================================================================
+   ANSICHT: STUFENDETAIL
+   ===================================================================== */
+function ansichtDetail(){
+  const p = PHASEN.find(x=>x.id===zustand.phase);
+  if(!p) return '<p>Stufe nicht gefunden.</p>';
+  const s = f(p.id);
+  const v = phasenFortschritt(p.id);
+
+  let h='<button class="zurueck" data-tab="phasen">← Zurück zur Liste</button>';
+
+  h+='<div class="kopf"><div class="kopf-band">Stufe '+p.stufe+' · '+esc(p.prio)+'</div><div class="kopf-body">';
+  h+='<h1>'+esc(p.titel)+'</h1>';
+  h+='<span class="pill '+prioKlasse(p.prio)+'">'+esc(p.prio)+'</span>'+
+     '<span class="pill p-stufe">'+esc(p.dauer)+'</span>'+
+     '<span class="pill p-optional">ca. '+p.stunden+' Std.</span>';
+  h+=balken(v);
+  h+='<dl class="kopf-tab">'+
+     '<dt>Voraussetzung</dt><dd>'+esc(p.vor)+'</dd>'+
+     '<dt>Braucht</dt><dd>'+esc(p.abh)+'</dd>'+
+     '<dt>Ergebnis</dt><dd>'+esc(p.ergebnis)+'</dd>'+
+     '</dl>';
+  h+='</div></div>';
+
+  h+='<div class="feld"><h4>Ziel</h4><p>'+esc(p.ziel)+'</p></div>';
+
+  h+='<div class="feld"><h4>Begriffe</h4>'+
+     p.begriffe.map(([b,t])=>'<div class="begriff"><b>'+esc(b)+'</b><span>'+esc(t)+'</span></div>').join('')+
+     '</div>';
+
+  h+='<div class="feld"><h4>Aufgaben</h4>'+
+     p.aufgaben.map((a,i)=>chkZeile(p.id+"-auf"+i,a)).join('')+'</div>';
+
+  h+='<div class="feld"><h4>Dokumentation</h4>'+docs(p.docs)+'</div>';
+
+  h+='<div class="feld"><h4>Übungen</h4>'+liste(p.uebungen)+'</div>';
+
+  h+='<div class="feld"><h4>Projekt</h4><p>'+esc(p.projekt)+'</p></div>';
+
+  h+='<div class="feld warn"><h4>Typische Fehler</h4>'+liste(p.fehler)+'</div>';
+
+  h+='<div class="feld warn"><h4>Risiken und Sicherheit</h4>'+liste(p.risiken)+'</div>';
+
+  h+='<div class="feld"><h4>Jetzt bewusst weglassen</h4><p class="small">'+
+     p.ignorieren.map(x=>'<span class="pill p-optional">'+esc(x)+'</span>').join('')+'</p></div>';
+
+  h+='<div class="feld ok"><h4>Abschlusskriterien</h4>'+
+     p.abschluss.map((a,i)=>chkZeile(p.id+"-ab"+i,a)).join('')+'</div>';
+
+  h+='<div class="feld"><h4>Selbsttest</h4>'+
+     p.quiz.map(([q,a])=>'<details class="frage"><summary>'+esc(q)+'</summary><div class="antw">'+esc(a)+'</div></details>').join('')+
+     '</div>';
+
+  h+='<div class="feld ok"><h4>Kann ich das?</h4>'+
+     p.kann.map((k,i)=>chkZeile(p.id+"-kann"+i,k)).join('')+'</div>';
+
+  h+='<div class="feld"><h4>Kompetenzstufe</h4>'+
+     gauge(s.komp,true)+
+     '<div class="regler"><input type="range" min="0" max="5" step="1" value="'+s.komp+'" data-komp="'+p.id+'">'+
+     '<p class="reglertext">'+esc(SKALA[s.komp])+'</p></div></div>';
+
+  h+='<div class="feld"><h4>Stand dieser Stufe</h4>'+
+     [["doku","Dokumentation gelesen"],["bsp","Beispiele nachgebaut"],["ueb","Übungen gemacht"],
+      ["proj","Projekt umgesetzt"],["test","Selbsttest bestanden"]]
+      .map(([k,t])=>'<label class="chk"><input type="checkbox" data-fort="'+p.id+':'+k+'"'+(s[k]?" checked":"")+
+                    '><span class="box"></span><span class="lbl">'+esc(t)+'</span></label>').join('')+
+     '</div>';
+
+  h+='<div class="feld"><h4>Notizen</h4>'+
+     '<textarea class="notiz" data-notiz="'+p.id+'" placeholder="Was hat gehakt? Was willst du beim nächsten Mal anders machen?">'+
+     esc(zustand.notiz[p.id]||"")+'</textarea></div>';
+
+  return h;
+}
+
+/* =====================================================================
+   ANSICHT: PROJEKTE
+   ===================================================================== */
+function ansichtProjekte(){
+  let h='<div class="hinweis">Jedes Projekt hat einen ausdrücklichen Nicht-Umfang. Der ist genauso wichtig wie der Umfang: '+
+        'Er hält das Projekt klein genug, um fertig zu werden.</div>';
+  PROJEKTE.forEach(pr=>{
+    const k="proj"+pr.nr;
+    h+='<div class="card">';
+    h+='<h3>'+pr.nr+'. '+esc(pr.titel)+'</h3>';
+    h+='<span class="pill p-stufe">nach '+esc(pr.nach)+'</span><span class="pill p-optional">'+esc(pr.dauer)+'</span>';
+    h+='<p>'+esc(pr.zweck)+'</p>';
+    h+='<div class="feld"><h4>Umfang</h4>'+liste(pr.umfang)+'</div>';
+    h+='<div class="feld warn"><h4>Ausdrücklich nicht</h4><p>'+
+       pr.nicht.map(x=>'<span class="pill p-optional">'+esc(x)+'</span>').join('')+'</p></div>';
+    h+='<div class="feld"><h4>Technik</h4><p class="small">'+esc(pr.technik)+'</p></div>';
+    h+='<div class="feld"><h4>Schritte</h4>'+pr.schritte.map((x,i)=>chkZeile(k+"-s"+i,x)).join('')+'</div>';
+    h+='<div class="feld ok"><h4>Tests</h4>'+pr.tests.map((x,i)=>chkZeile(k+"-t"+i,x)).join('')+'</div>';
+    h+='<div class="feld warn"><h4>Sicherheit</h4>'+pr.sicherheit.map((x,i)=>chkZeile(k+"-x"+i,x)).join('')+'</div>';
+    h+='<div class="feld ok"><h4>Fertig, wenn</h4><p>'+esc(pr.dod)+'</p></div>';
+    h+='</div>';
+  });
+  return h;
+}
+
+/* =====================================================================
+   ANSICHT: PLAN
+   ===================================================================== */
+function ansichtPlan(){
+  const gesamtStunden = PHASEN.reduce((a,p)=>a+p.stunden,0);
+  const mussStunden = PHASEN.filter(p=>p.prio.startsWith("Muss")).reduce((a,p)=>a+p.stunden,0);
+
+  let h='<div class="hinweis">Alle drei Pläne führen zum selben Ziel. Der Unterschied ist nur das Tempo – '+
+        'und Regelmäßigkeit schlägt Intensität.</div>';
+
+  h+='<h2 class="sec">Aufwand gesamt</h2>';
+  h+='<div class="grid2">'+
+     '<div class="card"><div class="zahl">'+gesamtStunden+'<br><small>STUNDEN GESAMT</small></div>'+
+     '<p class="small">Über alle Stufen inklusive Sollte-Themen.</p></div>'+
+     '<div class="card"><div class="zahl">'+mussStunden+'<br><small>STUNDEN MUSS</small></div>'+
+     '<p class="small">Nur der Pflichtweg bis einschließlich Tool Use.</p></div>'+
+     '</div>';
+
+  h+='<h2 class="sec">Plan wählen</h2>';
+  PLAENE.forEach(pl=>{
+    const aktiv = zustand.plan===pl.name;
+    h+='<div class="card" style="'+(aktiv?"border-color:var(--signal)":"")+'">';
+    h+='<h3>'+esc(pl.name)+'</h3>';
+    h+='<span class="pill p-stufe">'+esc(pl.takt)+'</span><span class="pill p-optional">'+esc(pl.wochen)+'</span>';
+    h+='<p>'+esc(pl.profil)+'</p>';
+    h+=liste(pl.punkte);
+    h+='<button class="btn '+(aktiv?"prim":"")+'" data-plan="'+esc(pl.name)+'">'+
+       (aktiv?"Aktiver Plan":"Diesen Plan wählen")+'</button>';
+    h+='</div>';
+  });
+
+  h+='<h2 class="sec">Durchhalten</h2>';
+  h+='<div class="card">'+liste([
+    "Feste Termine im Kalender schlagen gute Vorsätze. Zwei feste Abende sind mehr wert als „wenn Zeit ist“.",
+    "Jede Lerneinheit endet mit etwas Lauffähigem oder einer Notiz – nie mitten im Nichts.",
+    "Nach jeder Stufe einen Tag Pause, bevor die nächste beginnt.",
+    "Wenn drei Wochen nichts passiert ist: nicht aufholen wollen, sondern bei der letzten Stufe weitermachen.",
+    "Alle vier Wochen eine Woche ohne neuen Stoff – nur wiederholen, aufräumen, Notizen sortieren."
+  ])+'</div>';
+
+  return h;
+}
+
+/* =====================================================================
+   ANSICHT: TABELLE
+   ===================================================================== */
+function ansichtTabelle(){
+  let h='<h2 class="sec">Fortschritt aller Stufen</h2>';
+  h+='<div class="card"><div class="scrollx"><table class="tabelle"><thead><tr>'+
+     '<th>St.</th><th>Titel</th><th>Prio</th><th>Std.</th><th>Fortschr.</th><th>Komp.</th>'+
+     '</tr></thead><tbody>';
+  PHASEN.forEach(p=>{
+    const s=f(p.id);
+    h+='<tr><td>'+p.stufe+'</td><td>'+esc(p.titel)+'</td><td>'+esc(p.prio)+'</td>'+
+       '<td>'+p.stunden+'</td><td>'+Math.round(phasenFortschritt(p.id)*100)+' %</td>'+
+       '<td>'+s.komp+'/5</td></tr>';
+  });
+  h+='</tbody></table></div></div>';
+
+  h+='<h2 class="sec">Daten</h2>';
+  h+='<div class="card"><p class="small">Dein Stand liegt nur in diesem Browser. '+
+     'Wer das Gerät wechselt, nimmt den Export mit.</p>'+
+     '<button class="btn" data-aktion="export">Stand als Datei sichern</button>'+
+     '<button class="btn" data-aktion="drucken">Drucken</button>'+
+     '<button class="btn gefahr" data-aktion="reset">Alles zurücksetzen</button></div>';
+
+  h+='<h2 class="sec">Quellen</h2>';
+  h+='<div class="card"><p class="small">Alle Angaben stammen aus der offiziellen Dokumentation, '+
+     'Recherchestand '+STAND+'. Preise, Modellnamen und Beta-Funktionen ändern sich – im Zweifel dort nachsehen.</p>'+
+     docs([
+       ["Dokumentation (Start)","https://platform.claude.com/docs/de/intro"],
+       ["Modellübersicht","https://platform.claude.com/docs/de/about-claude/models/overview"],
+       ["Preise","https://platform.claude.com/docs/de/about-claude/pricing"],
+       ["Modell-Deprecations","https://platform.claude.com/docs/de/about-claude/model-deprecations"],
+       ["Claude Code","https://code.claude.com/docs/de/overview"]
+     ])+'</div>';
+
+  return h;
+}
+
+/* =====================================================================
+   MALEN UND EREIGNISSE
+   ===================================================================== */
+function malen(){
+  const ziel = document.getElementById("ansicht");
+  let h='';
+  switch(zustand.ansicht){
+    case "phasen":   h=ansichtPhasen();   break;
+    case "detail":   h=ansichtDetail();   break;
+    case "projekte": h=ansichtProjekte(); break;
+    case "plan":     h=ansichtPlan();     break;
+    case "tabelle":  h=ansichtTabelle();  break;
+    default:         h=ansichtStart();
+  }
+  ziel.innerHTML=h;
+  kopfMalen();
+  tabsMalen();
+}
+
+function wechsle(tab){
+  zustand.ansicht=tab;
+  if(tab!=="detail") zustand.phase=null;
+  window.scrollTo(0,0);
+  malen();
+}
+
+document.addEventListener("click", ev=>{
+  const tab = ev.target.closest("[data-tab]");
+  if(tab){ wechsle(tab.dataset.tab); return; }
+
+  const ph = ev.target.closest("[data-phase]");
+  if(ph){ zustand.phase=ph.dataset.phase; wechsle("detail"); return; }
+
+  const pl = ev.target.closest("[data-plan]");
+  if(pl){ zustand.plan=pl.dataset.plan; speichern(); malen(); return; }
+
+  const ak = ev.target.closest("[data-aktion]");
+  if(ak){ aktion(ak.dataset.aktion); return; }
+});
+
+document.addEventListener("change", ev=>{
+  const c = ev.target.closest("[data-chk]");
+  if(c){ zustand.chk[c.dataset.chk]=c.checked; speichern(); kopfMalen(); return; }
+
+  const fo = ev.target.closest("[data-fort]");
+  if(fo){
+    const [id,feld]=fo.dataset.fort.split(":");
+    f(id)[feld]=fo.checked;
+    speichern(); kopfMalen();
+    return;
+  }
+});
+
+document.addEventListener("input", ev=>{
+  const r = ev.target.closest("[data-komp]");
+  if(r){
+    const id=r.dataset.komp;
+    f(id).komp=parseInt(r.value,10);
+    speichern();
+    /* nur die betroffenen Stellen auffrischen, damit der Regler den Fokus behält */
+    const feld = r.closest(".feld");
+    if(feld){
+      feld.querySelector(".gauge").outerHTML = gauge(f(id).komp,true);
+      feld.querySelector(".reglertext").textContent = SKALA[f(id).komp];
+    }
+    kopfMalen();
+    return;
+  }
+
+  const n = ev.target.closest("[data-notiz]");
+  if(n){ zustand.notiz[n.dataset.notiz]=n.value; speichern(); return; }
+});
+
+function aktion(name){
+  if(name==="drucken"){ window.print(); return; }
+
+  if(name==="export"){
+    const daten = {stand:STAND, gespeichert:new Date().toISOString(),
+      plan:zustand.plan, fort:zustand.fort, chk:zustand.chk, notiz:zustand.notiz, termin:zustand.termin};
+    const blob = new Blob([JSON.stringify(daten,null,2)],{type:"application/json"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "lernwerkstatt-stand.json";
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    return;
+  }
+
+  if(name==="reset"){
+    if(!confirm("Wirklich den gesamten Fortschritt löschen? Das lässt sich nicht rückgängig machen.")) return;
+    zustand.fort={}; zustand.chk={}; zustand.notiz={}; zustand.termin={};
+    speichern(); malen();
+    return;
+  }
+}
+
+/* =====================================================================
+   START
+   ===================================================================== */
+(async function(){
+  await laden();
+  malen();
+})();
+</script>
+</body>
+</html>
