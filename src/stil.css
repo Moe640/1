@@ -347,13 +347,13 @@ kbd { display: inline-grid; place-items: center; min-width: 44px; height: 34px; 
   .seite > *, .heute > *, .heute .schritt, .heute .top3, .heute .wasser, .heute .bewegung, .heute .schlaf, .heute .gewohnheiten, .heute .notiz, .heute.rau > * { grid-column: 1 / -1 !important; }
   .karte { padding: 17px 17px; border-radius: 16px; } .idee { padding: 0; } .ziel { padding-top: 0; } .berg { width: calc(100% + 34px); margin-inline: -17px; }
   .tabelle-rahmen { margin-inline: -17px; padding-inline: 17px; }
-  .held { min-height: 0; padding: 20px 18px 74px; border-radius: 20px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 4px 12px; }
+  .held { min-height: 0; padding: 20px 18px 112px; border-radius: 20px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 4px 12px; }
   .held-text { display: contents; } .held-text > *, .held > .ring { position: relative; }
   .held .datum { grid-column: 1 / -1; } .held h1 { align-self: center; font-size: 42px; grid-row: 2; }
   .held > .ring { width: 116px !important; height: 116px !important; grid-column: 2; grid-row: 2 / 4; }
   .ring-text strong { font-size: 38px; } .ring-text small { font-size: 18px; } .ring-text span { font-size: 14px; }
   .held .meldung-tag { font-size: 17.5px; margin: 0 0 12px; grid-column: 1; } .held .reihe { grid-column: 1 / -1; }
-  .skyline { inset: auto 0 0 auto; width: 622px; height: 220px; opacity: .8; }
+  .skyline { inset: auto 0 0 auto; width: 424px; height: 150px; }
   .unten { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; inset: auto 0 0; z-index: 30; background: #0f1721; border-top: 1px solid var(--linie-stark); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); align-items: center; justify-items: center; }
   .unten a, .unten button:not(.plus) { display: grid; justify-items: center; gap: 2px; font-size: 14px; color: var(--grau); text-decoration: none; background: none; border: 0; padding: 7px 4px; width: 100%; }
   .unten .hier { color: var(--papier); }
