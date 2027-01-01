@@ -1,0 +1,39 @@
+name: Dashboard und Zeitung
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '23 3 * * *' # täglich früh, damit die Zeitung morgens frisch ist
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: seite-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - name: Quellen für die Zeitung holen
+        run: npm run zeitung
+        continue-on-error: true
+        env: { GITHUB_TOKEN: '${{ github.token }}' }
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request'
+        with: { path: dist }
+  veroeffentlichen:
+    if: github.event_name != 'pull_request'
+    needs: bauen
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: '${{ steps.seite.outputs.page_url }}' }
+    steps:
+      - id: seite
+        uses: actions/deploy-pages@v5
