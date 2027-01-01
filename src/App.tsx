@@ -16,6 +16,7 @@ import { WocheSeite } from './ansichten/Woche';
 import { Leben } from './ansichten/Leben';
 import { Jahr } from './ansichten/Jahr';
 import { Ideen } from './ansichten/Ideen';
+import { Uebernahme } from './ansichten/Uebernahme';
 import { Zeitung } from './ansichten/Zeitung';
 import { Synth } from './ansichten/Synth';
 import { EinstellungenSeite } from './ansichten/Einstellungen';
@@ -67,6 +68,7 @@ export function App() {
       case 'ideen': return <Ideen heute={heute} />;
       case 'zeitung': return <Zeitung heute={heute} />;
       case 'synth': return <Synth />;
+      case 'uebernahme': return <Uebernahme code={route[1]} />;
       case 'einstellungen': return <EinstellungenSeite heute={heute} />;
       default: return <Heute heute={heute} stunde={stunde} fokus={fokusStart} oeffne={setOffen} />;
     }

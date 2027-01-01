@@ -1,0 +1,7 @@
+{
+  "name": "zeitung-uebersetzer",
+  "private": true,
+  "type": "module",
+  "description": "Nur für den GitHub-Lauf: übersetzt die Zeitung. Die App selbst braucht das nicht.",
+  "dependencies": { "node-llama-cpp": "3.22.5" }
+}

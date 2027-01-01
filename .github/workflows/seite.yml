@@ -14,13 +14,17 @@ concurrency:
 jobs:
   bauen:
     runs-on: ubuntu-latest
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npm test
-      - name: Quellen für die Zeitung holen
+      - name: Übersetzer einrichten
+        run: npm ci --prefix scripts/uebersetzer --ignore-scripts --no-audit --no-fund
+        continue-on-error: true
+      - name: Quellen für die Zeitung holen und übersetzen
         run: npm run zeitung
         continue-on-error: true
         env: { GITHUB_TOKEN: '${{ github.token }}' }

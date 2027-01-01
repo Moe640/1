@@ -32,7 +32,7 @@ Unter **Einstellungen → Sicherung** lädst du alles als JSON-Datei herunter un
 - PC und Handy gleichen sich nicht automatisch ab. Der Weg ist die Sicherungsdatei.
 - Wer die Browserdaten löscht, löscht auch das Dashboard. Nach 14 Tagen ohne Sicherung erinnert es daran.
 - Hinweise erscheinen nur im geöffneten Dashboard.
-- Die automatische Zeitung nutzt frei lesbare Quellen: Hackaday, BerryBase, Heise, Kickstarter, GitHub und Hugging Face. Artikel bleiben in der Originalsprache. MakerWorld, Printables und Indiegogo sperren automatische Abrufe.
+- Die automatische Zeitung nutzt frei lesbare Quellen: Hackaday, BerryBase, Heise, Kickstarter, GitHub und Hugging Face. Fremdsprachige Artikel übersetzt der tägliche GitHub-Lauf vorab mit dem freien Modell TranslateGemma, ohne Schlüssel und ohne Kosten. Was sich nicht übersetzen lässt, erscheint nicht. MakerWorld, Printables und Indiegogo sperren automatische Abrufe.
 - GitHub hält tägliche Abläufe in öffentlichen Repos nach 60 Tagen ohne Änderung an. Unter **Actions** lassen sie sich wieder einschalten.
 - Der Synthesizer verstummt, sobald du seine Seite verlässt. Eigene Klänge stecken mit in der Sicherung, aufnehmen kann er nicht.
 
@@ -63,7 +63,8 @@ npm test              # Rechenlogik
 npm run build         # baut dist/index.html
 npm run test:browser  # bedient die fertige Datei im Browser, braucht Playwright
 npm run test:klang    # misst Tonhöhe, Pegel und jeden Regler des Synthesizers, braucht Playwright
-npm run zeitung       # holt die Quellen nach public/zeitung.json
+npm ci --prefix scripts/uebersetzer   # einmalig, nur für die Zeitung (das Modell lädt beim ersten Lauf, 2,5 GB)
+npm run zeitung       # holt und übersetzt die Quellen nach public/zeitung.json
 ```
 
 Rechenregeln stehen in `src/lib/rechnen.ts`, das Datenmodell in `src/lib/typen.ts`, der Synthesizer in `src/klang`, die Gestaltungsentscheidungen in `docs/konzept.md`. Schriften: Barlow und Silkscreen (SIL Open Font License), Symbole: Lucide (ISC). Alle Zeichnungen sind selbst gemacht.

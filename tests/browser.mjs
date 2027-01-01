@@ -133,6 +133,27 @@ const faelle = [
     await zu(p, 'einstellungen'); const f = p.getByLabel('Projektliste als JSON'), k = p.getByRole('button', { name: 'Projekte ergänzen' }); const l = 'Hier:\n```json\n[{"name":"Probe A","art":"angepackt"},{"name":"Probe B","art":"idee"}]\n```';
     await f.fill(l); await k.click(); wahr(await p.getByText('2 neu, 0 gab es schon').isVisible(), 'neu'); await f.fill(l); await k.click(); wahr(await p.getByText('0 neu, 2 gab es schon').isVisible(), 'doppelt'); await f.fill('Quatsch'); await k.click(); wahr(await p.getByRole('alert').isVisible(), 'Fehler'); const d = await daten(p); gleich([d.projekte.length, d.ideen.length], [1, 1]);
   }],
+  ['Übernahme-Link: zeigt Inhalt, behält Eigenes, räumt die Adresse auf, Rückgängig', async (p) => {
+    await schritt(p);
+    const code = await p.evaluate(async () => {
+      const z = JSON.parse(localStorage.getItem('lifeos.v1')); z.projekte = [{ ...z.projekte[0], id: 'neu1', titel: 'Aus dem Link' }];
+      const b = new Uint8Array(await new Response(new Blob([JSON.stringify({ zustand: z, alt: {} })]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+      return btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    });
+    await zu(p, `uebernahme/${code}`); await p.getByText('1 Projekte und 0 Ideen', { exact: true }).waitFor();
+    gleich(await p.evaluate(() => location.hash), '#/uebernahme', 'Adresse'); gleich((await daten(p)).projekte.length, 1, 'vor dem Tippen');
+    await p.getByRole('button', { name: 'Übernehmen' }).click(); await p.locator('h1', { hasText: 'Werkstatt' }).waitFor();
+    gleich((await daten(p)).projekte.map((x) => x.titel), ['Beispielprojekt', 'Aus dem Link']);
+    await p.getByRole('button', { name: 'Rückgängig' }).click(); gleich((await daten(p)).projekte.length, 1, 'Rückgängig');
+    await zu(p, 'uebernahme/kaputt'); wahr(await p.getByText('Der Link ist unvollständig').isVisible(), 'Fehlertext');
+  }],
+  ['Automatische Zeitung: nur Deutsches, Original und übersetzte Zielseite', async (p, c) => {
+    const a = (x) => ({ titel: 'T', url: 'https://beispiel.de/a', kurz: 'K', quelle: 'Q', rubrik: 'KI', ...x });
+    await c.route(/zeitung\.json/, (r) => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { stand: '2027-01-04T05:00:00Z', fehler: [], artikel: [a({ titel: 'Pappbecher macht Musik', original: 'Paper Cup', deutsch: true }), a({ titel: 'Only English', url: 'https://beispiel.de/b' }), a({ titel: 'Von Heise', url: 'https://beispiel.de/c', deutsch: true })] } }));
+    await zu(p, 'zeitung'); await p.getByText('Pappbecher macht Musik').waitFor(); gleich(await p.locator('article').count(), 2, 'Artikel');
+    wahr((await p.getByRole('link', { name: /Pappbecher/ }).getAttribute('href')).startsWith('https://translate.google.com/translate?sl=auto&tl=de&u=https%3A%2F%2Fbeispiel.de%2Fa'), 'Ziel auf Deutsch');
+    gleich(await p.getByRole('link', { name: 'Original: Paper Cup' }).getAttribute('href'), 'https://beispiel.de/a'); gleich(await p.getByRole('link', { name: /Von Heise/ }).getAttribute('href'), 'https://beispiel.de/c');
+  }],
   ['Zeitung: einlesen, merken, Mix, als Idee, offline, böse Links', async (p) => {
     await zu(p, 'zeitung'); wahr(await p.getByText('gerade nicht erreichbar').isVisible(), 'offline'); await p.getByRole('button', { name: 'Deutsche Ausgabe einlesen' }).click();
     await p.getByLabel('Ausgabe als JSON').fill('```json\n{"artikel":[{"titel":"Beispielartikel","quelle":"Test","url":"https://example.com/a","kurz":"Text","datum":"2027-01-04","rubrik":"Technik","aufhaenger":"Schau mal"},{"titel":"Böse","quelle":"Test","url":"javascript:alert(1)","kurz":"","datum":null,"rubrik":"KI"}]}\n```'); await p.getByRole('button', { name: 'Einlesen', exact: true }).click();
