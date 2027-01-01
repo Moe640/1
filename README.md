@@ -1,17 +1,46 @@
-# 1
+# Life OS
 
-interaktive Webseiten erstellen
+Ein persönliches Dashboard auf Deutsch: Tagesziele, Projekte, Woche, Gewohnheiten, Jahresziele, Ideen, eine Technik-Zeitung und ein Synthesizer. Ohne Konto, ohne Tracker, ohne Installation.
 
-## Lernwerkstatt „Claude beherrschen“ (`index.html`)
+## Starten
 
-Ein interaktiver Lernplan auf Deutsch, der in 16 Stufen von der Orientierung bis
-zum Produktionsbetrieb führt. Keine Dokumentation, sondern eine Reihenfolge:
-was wann gelernt wird — und was dabei bewusst weggelassen gehört.
+- **Am PC:** `index.html` per Doppelklick öffnen. Admin-Rechte sind nicht nötig. Die Datei am gleichen Ort lassen, sonst findet der Browser deine Daten nicht wieder.
+- **Am Handy:** die Web-Fassung unter <https://moe640.github.io/1/> in Chrome öffnen und im Menü „Zum Startbildschirm hinzufügen“ wählen. Sie startet danach auch ohne Internet.
 
-**Öffnen:** `index.html` im Browser öffnen. Keine Installation, kein Server,
-keine Netzverbindung nötig.
+Die Web-Fassung wird bei jeder Änderung auf `main` und einmal täglich neu gebaut. Dafür muss in den Einstellungen des Repos unter **Pages** als Quelle **GitHub Actions** gewählt sein.
 
-### Inhalt
+## Bedienen
+
+| Taste | Wirkung |
+|---|---|
+| `N` | Neue Idee |
+| `T` | Neue Aufgabe |
+| `/` | Suchen |
+| `F` | Fokus mit 25-Minuten-Timer |
+| `Esc` | Fenster schließen |
+
+Auf der Synth-Seite sind Buchstaben Klaviertasten: `A` bis `Ä` und die Reihe darüber spielen, `Y` und `X` wechseln die Oktave, die Leertaste startet und stoppt. `F` und `T` ruhen dort.
+
+Texte änderst du, indem du sie anklickst. Gespeichert wird sofort.
+
+## Sichern und umziehen
+
+Unter **Einstellungen → Sicherung** lädst du alles als JSON-Datei herunter und liest sie auf einem anderen Gerät wieder ein. Einlesen ersetzt, was dort liegt. Lade Sicherungen nicht in dieses öffentliche Repo hoch.
+
+## Bekannte Grenzen
+
+- PC und Handy gleichen sich nicht automatisch ab. Der Weg ist die Sicherungsdatei.
+- Wer die Browserdaten löscht, löscht auch das Dashboard. Nach 14 Tagen ohne Sicherung erinnert es daran.
+- Hinweise erscheinen nur im geöffneten Dashboard.
+- Die automatische Zeitung nutzt frei lesbare Quellen: Hackaday, BerryBase, Heise, Kickstarter, GitHub und Hugging Face. Artikel bleiben in der Originalsprache. MakerWorld, Printables und Indiegogo sperren automatische Abrufe.
+- GitHub hält tägliche Abläufe in öffentlichen Repos nach 60 Tagen ohne Änderung an. Unter **Actions** lassen sie sich wieder einschalten.
+- Der Synthesizer verstummt, sobald du seine Seite verlässt. Eigene Klänge stecken mit in der Sicherung, aufnehmen kann er nicht.
+
+## Lernwerkstatt „Claude beherrschen“
+
+Ein eigener, interaktiver Lernplan auf Deutsch: 16 Stufen von der Orientierung bis zum Produktionsbetrieb, unabhängig vom Dashboard.
+
+**Öffnen:** <https://moe640.github.io/1/lernwerkstatt/> oder die Datei `public/lernwerkstatt/index.html` per Doppelklick. Keine Installation, keine Netzverbindung nötig.
 
 | Reiter | Inhalt |
 | --- | --- |
@@ -21,17 +50,20 @@ keine Netzverbindung nötig.
 | Plan | Drei Zeitpläne (Intensiv / Normal / Entspannt) und der geschätzte Gesamtaufwand |
 | Tabelle | Fortschrittsübersicht, Export, Druckansicht, Zurücksetzen |
 
-### Fortschritt
+Angehakte Aufgaben, Kompetenzstufen und Notizen liegen nur in diesem Browser (`window.storage`, sonst `localStorage`). Für einen Gerätewechsel gibt es im Reiter „Tabelle“ einen JSON-Export. In der Sicherung des Dashboards stecken sie nicht.
 
-Angehakte Aufgaben, Kompetenzstufen und Notizen werden lokal gespeichert
-(`window.storage`, sonst `localStorage`) und beim Verlassen der Seite sofort
-geschrieben. Der Stand liegt nur in diesem Browser — für einen Gerätewechsel
-gibt es im Reiter „Tabelle“ einen JSON-Export.
+Modellnamen, Preise und Beta-Funktionen entsprechen dem Recherchestand **6. August 2026**. Verbindlich ist immer die offizielle Dokumentation unter <https://platform.claude.com/docs/de/intro>.
 
-Fehlt beides, läuft die Seite weiterhin, merkt sich aber nichts.
+## Entwickeln
 
-### Stand der Inhalte
+```sh
+npm ci
+npm run dev           # Vorschau
+npm test              # Rechenlogik
+npm run build         # baut dist/index.html
+npm run test:browser  # bedient die fertige Datei im Browser, braucht Playwright
+npm run test:klang    # misst Tonhöhe, Pegel und jeden Regler des Synthesizers, braucht Playwright
+npm run zeitung       # holt die Quellen nach public/zeitung.json
+```
 
-Modellnamen, Preise und Beta-Funktionen entsprechen dem Recherchestand
-**6. August 2026**. Sie ändern sich regelmäßig — verbindlich ist immer die
-offizielle Dokumentation unter <https://platform.claude.com/docs/de/intro>.
+Rechenregeln stehen in `src/lib/rechnen.ts`, das Datenmodell in `src/lib/typen.ts`, der Synthesizer in `src/klang`, die Gestaltungsentscheidungen in `docs/konzept.md`. Schriften: Barlow und Silkscreen (SIL Open Font License), Symbole: Lucide (ISC). Alle Zeichnungen sind selbst gemacht.
