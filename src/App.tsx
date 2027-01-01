@@ -52,7 +52,7 @@ export function App() {
   const hier = route[0] === 'projekt' ? 'werkstatt' : route[0];
   const punkt = ([ziel, name, Symbol]: (typeof punkte)[number]) => (
     <a key={ziel} href={`#/${ziel}`} className={hier === ziel ? 'hier' : ''} aria-current={hier === ziel ? 'page' : undefined}>
-      <Symbol size={21} aria-hidden="true" /><span>{name}</span>{ziel === 'synth' && <em>später</em>}
+      <Symbol size={21} aria-hidden="true" /><span>{name}</span>
     </a>
   );
   const fokusStart = (projektId?: string | null) => { timerTasten.projekt(projektId ?? fokusProjekt(lesen())?.id ?? null); setOffen('fokus'); };

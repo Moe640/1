@@ -1,0 +1,83 @@
+/* Der Synthesizer darf als einziges Teil wie ein Gerät aussehen: lackiertes Blech, Eisglas, rostroter Samt. */
+.geraet { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 14px; padding: 18px; border-radius: 26px; border: 1px solid #4b6272; background: linear-gradient(168deg, #3b505f, #263642 62%); box-shadow: inset 0 2px 0 rgb(255 255 255 / .13), 0 7px 0 #141e26; user-select: none; -webkit-user-select: none; }
+.geraet h2 { font-size: 21px; }
+.geraet button, .dreh { -webkit-tap-highlight-color: transparent; }
+.blaetter { display: none; }
+
+.display { grid-column: 1; display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 14px; align-items: end; padding: 14px 16px 12px; border-radius: 16px; background: #070b0f; border: 2px solid #16212a; --ton: color-mix(in srgb, var(--orange-hell) calc(var(--mix) * 100%), var(--wasser)); }
+.robo { width: 100%; align-self: center; overflow: visible; transition: transform .12s ease-out; } .robo.nickt { transform: translateY(5px) rotate(-1.5deg); }
+.robo .draht { stroke: #7d919f; stroke-width: 3; } .robo .lampe { fill: #43525d; } .robo .lampe.an { fill: var(--orange); }
+.robo .kopf { fill: #8fa3b0; } .robo .visier { fill: #0b1116; } .robo .augen rect { fill: var(--ton); animation: blinzeln 5.2s infinite; transform-origin: 60px 53px; }
+.robo .mund rect { fill: #0b1116; transform-box: fill-box; transform-origin: center; } .robo .buegel { fill: none; stroke: #e9e2d6; stroke-width: 6; } .robo .muschel { fill: var(--orange); } .robo .niete { fill: #5d6f7b; }
+@keyframes blinzeln { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(.1); } }
+.schirm { min-width: 0; }
+.klangname { display: flex; align-items: center; gap: 2px; } .klangname b { font: 400 16px Silkscreen, monospace; color: var(--ton); margin-right: 8px; }
+.klangname strong { flex: 1; min-width: 0; font: 600 22px/1.1 var(--zahl); overflow-wrap: anywhere; } .klangname .symbol { width: 38px; height: 42px; }
+.display canvas { display: block; width: 100%; height: 76px; }
+.punkte { display: flex; align-items: center; gap: 4px; } .punkte i { flex: 1; max-width: 9px; aspect-ratio: 1; border-radius: 50%; background: #2c3a45; } .punkte i.an { background: var(--ton); } .punkte i.jetzt { background: var(--papier); box-shadow: 0 0 0 2px #070b0f, 0 0 0 4px var(--papier); }
+.punkte span { margin-left: auto; padding-left: 6px; font: 600 17px var(--zahl); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ablesung { min-height: 44px; margin-top: 8px; font-size: 15px; line-height: 1.4; } .ablesung em { font-style: normal; color: var(--ton); font-weight: 600; margin-left: 4px; } .ablesung span { display: block; color: var(--grau); }
+
+.mischen { display: flex; flex-direction: column; justify-content: space-between; gap: 4px; padding: 4px 4px 0; }
+.schild { font: 400 27px/1 Silkscreen, monospace; letter-spacing: -.06em; text-align: right; }
+.blende-kopf { display: flex; justify-content: space-between; font: 600 17px var(--zahl); padding: 0 8px; }
+.dreh { touch-action: none; cursor: grab; color: inherit; } .dreh:active { cursor: grabbing; } .dreh:focus-visible { border-radius: 10px; }
+.dreh > span:last-child { display: block; text-align: center; font: 500 15px/1.2 var(--zahl); }
+.dreh.blende { position: relative; height: 60px; border-radius: 30px; border: 2px solid #182229; background: linear-gradient(90deg, #cfe7ee 30%, #a55730 66%, #5c2210); }
+.dreh.blende::before { content: ''; position: absolute; inset: 0 50% 0 0; border-radius: 28px 0 0 28px; background: repeating-linear-gradient(60deg, rgb(255 255 255 / .6) 0 2px, transparent 2px 15px), repeating-linear-gradient(-60deg, rgb(75 140 160 / .45) 0 2px, transparent 2px 15px); -webkit-mask: linear-gradient(90deg, #000 30%, transparent); mask: linear-gradient(90deg, #000 30%, transparent); }
+.dreh.blende i { position: absolute; top: 2px; left: calc(2px + var(--w) * (100% - 56px)); width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle at 50% 38%, #fffdf8, #d8d0c2); border: 1px solid #1b262e; display: grid; place-items: center; }
+.dreh.blende i::after { content: ''; width: 4px; height: 24px; border-radius: 2px; background: var(--orange); }
+
+.knoepfe { display: grid; gap: 6px 4px; } .knoepfe.sieben { grid-template-columns: repeat(7, 1fr); } .knoepfe.vier { grid-template-columns: repeat(4, 1fr); } .knoepfe.drei { grid-template-columns: repeat(3, 62px); align-content: center; }
+.dreh.rund { display: block; min-height: 0; padding: 0; border: 0; background: none; text-align: center; --kappe: #efe9dd; --zeiger: #1b262e; }
+.dreh.rund svg { display: block; width: min(100%, 62px); margin: 0 auto -5px; } .dreh.rund g { transform-origin: 28px 28px; }
+.dreh.rund.warm { --kappe: var(--orange-hell); } .dreh.rund.blau { --kappe: #7cc6da; } .dreh.rund.dunkel { --kappe: #151e25; --zeiger: #fff; }
+.dreh .bahn { fill: none; stroke: rgb(0 0 0 / .32); stroke-width: 3.5; stroke-linecap: round; } .dreh .wert { fill: none; stroke: var(--papier); stroke-width: 3.5; }
+.kappe { fill: var(--kappe); stroke: rgb(0 0 0 / .4); } .strich { stroke: var(--zeiger); stroke-width: 3.5; stroke-linecap: round; }
+
+.glas, .samt { border-radius: 16px; padding: 12px 14px 12px; }
+.glas { background: linear-gradient(150deg, #e3f0f4, #c3dde5); color: #14252e; } .glas .dreh .wert { stroke: #1d6077; } .glas .dreh .bahn { stroke: rgb(20 60 75 / .2); } .glas :focus-visible { outline-color: #0d566e; }
+.stimmen { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0 10px; }
+.stimmen button { display: grid; justify-items: center; gap: 1px; padding: 6px 2px 4px; min-height: 54px; border: 1px solid #8fb3bf; border-radius: 10px; background: #f8fcfd; font: 500 15px/1.2 var(--zahl); }
+.stimmen svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .stimmen .an { background: #134557; border-color: #134557; color: #fff; }
+.samt { background: linear-gradient(160deg, #672a15, #431708); display: flex; flex-direction: column; }
+.samt-kopf, .chorus { display: flex; align-items: center; gap: 6px; } .samt-kopf { justify-content: space-between; margin-bottom: 8px; } .chorus span { font: 500 16px var(--zahl); margin-right: 4px; }
+.chorus button { min-width: 44px; min-height: 40px; border: 1px solid rgb(255 255 255 / .28); border-radius: 9px; background: rgb(0 0 0 / .25); font-weight: 600; } .chorus .an { background: var(--orange-hell); color: #2b0f04; border-color: var(--orange-hell); }
+.schienen { flex: 1; display: flex; gap: 12px; } .schienen > div { flex: var(--n); display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.dreh.schiene { display: grid; grid-template-rows: 1fr auto; gap: 6px; justify-items: center; min-height: 190px; --kappe: #efe9dd; } .dreh.schiene.warm { --kappe: var(--orange-hell); } .dreh.schiene.blau { --kappe: #7cc6da; }
+.dreh.schiene .bahn { position: relative; width: 6px; border-radius: 3px; background: #1d0902; } .dreh.schiene .bahn::before { content: ''; position: absolute; inset: auto 0 0; height: calc(var(--w) * 100%); border-radius: 3px; background: var(--kappe); opacity: .6; }
+.dreh.schiene i { position: absolute; left: 50%; bottom: calc(var(--w) * (100% - 18px)); width: 27px; height: 18px; margin-left: -13.5px; border-radius: 5px; background: var(--kappe); border: 1px solid #1d0902; } .dreh.schiene i::after { content: ''; position: absolute; inset: 7px 5px; height: 2px; background: #1d0902; }
+
+.takt, .klaviatur-zeile { grid-column: 1 / -1; } .takt { display: grid; grid-template-columns: auto 124px minmax(0, 1fr); gap: 16px; align-items: stretch; }
+.wechsler { display: grid; gap: 6px; } .wechsler button { text-align: left; padding: 3px 11px; border-radius: 10px; border: 1px solid #16212a; background: #efe9dd; color: #17212a; line-height: 1.2; } .wechsler span { display: block; font: 500 14px var(--zahl); color: #4b555d; } .wechsler b { font: 600 18px var(--zahl); }
+.kacheln { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 5px; }
+.kachel { position: relative; min-height: 86px; padding: 0; border: 0; border-radius: 9px; background: #1c2932; touch-action: none; overflow: hidden; } .kachel:nth-child(4n + 1) { background: #15202a; box-shadow: inset 0 3px #5f7585; }
+.kachel.an { background: #efe9dd; color: #17212a; } .kachel i { display: none; } .kachel.an i { display: block; position: absolute; left: 50%; bottom: calc(24px + var(--h) * (100% - 42px)); width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #c95f16; }
+.kachel span { position: absolute; inset: auto 0 3px; text-align: center; font: 600 15px var(--zahl); } .kachel.jetzt { background: #4a606f; } .kachel.an.jetzt { background: var(--orange); } .kachel.an.jetzt i { background: #2b0f04; }
+
+.klaviatur-zeile { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: stretch; } .griffe { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 8px; width: 112px; }
+.start { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; border: 3px solid #16212a; background: var(--orange); color: #1b0f05; } .geraet .start:focus-visible { border-radius: 50%; } .start:active { transform: translateY(2px); }
+.oktave { display: flex; align-items: center; } .oktave span { font: 500 15px var(--zahl); } .oktave .symbol { width: 38px; height: 44px; }
+.klaviatur { --weiss: 17; position: relative; height: 168px; display: flex; touch-action: none; }
+.klaviatur button { padding: 0; border: 1px solid #16212a; cursor: pointer; } .klaviatur .weiss { flex: 1 1 0; min-width: 0; position: relative; margin: 0 1px; border-radius: 4px 4px 10px 10px; background: linear-gradient(#ded7c9, #f5f0e6 30%); color: #434d55; }
+.klaviatur .schwarz { position: absolute; z-index: 1; top: 0; left: calc((var(--p) + 1) * 100% / var(--weiss)); width: calc(64% / var(--weiss)); transform: translateX(-50%); height: 60%; border-radius: 3px 3px 8px 8px; background: linear-gradient(#26313a, #0e151a); color: #c9d2d9; }
+.klaviatur span { position: absolute; inset: auto 0 7px; text-align: center; font: 600 16px var(--zahl); pointer-events: none; } .klaviatur small { position: absolute; inset: auto 0 27px; text-align: center; font: 500 14px var(--zahl); color: #5d666d; pointer-events: none; }
+.klaviatur .weiss.an { background: linear-gradient(#f2ab6e, var(--orange)); color: #1b0f05; } .klaviatur .schwarz.an { background: #c95f16; color: #fff; }
+
+.spielhilfe > div { display: grid; grid-template-columns: 124px 1fr; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--linie); } .spielhilfe dt { font-weight: 600; } .spielhilfe dd { color: var(--grau); }
+.spielhilfe kbd { display: inline-block; min-width: 0; padding: 1px 9px; } .eigener { display: flex; align-items: center; gap: 8px; margin-top: 12px; } .eigener .feld { flex: 1; min-width: 0; } .synth-seite .neu { margin-top: 14px; }
+
+@media (max-width: 1080px) { .geraet { grid-template-columns: minmax(0, 1fr); } .display { grid-column: auto; } .schild { display: none; } .synth-seite > .karte { grid-column: 1 / -1; }
+  .takt { grid-template-columns: auto minmax(0, 1fr); gap: 12px; } .wechsler { grid-template-columns: 1fr 1fr; align-items: center; } .kacheln { grid-column: 1 / -1; } }
+/* Am Handy liegen die vier Bedienfelder hintereinander, Display und Tasten bleiben immer da. */
+@media (max-width: 820px) {
+  .geraet { padding: 10px; gap: 10px; border-radius: 20px; margin-inline: -6px; }
+  .blaetter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; } .blaetter button { min-height: 44px; border: 1px solid #16212a; border-radius: 10px; background: #1c2932; font: 600 17px var(--zahl); } .blaetter .an { background: var(--papier); color: var(--nacht); }
+  .feldteil:not(.vorn) { display: none; } .display { grid-template-columns: 84px minmax(0, 1fr); gap: 10px; padding: 8px 10px 8px; } .display canvas { height: 38px; } .klangname strong { font-size: 20px; }
+  .knoepfe.sieben { grid-template-columns: repeat(4, 1fr); } .mischen { gap: 10px; }
+  .schienen { display: grid; grid-template-columns: 5fr 4fr; gap: 10px 14px; } .dreh.schiene { min-height: 112px; }
+  .glas h2 { display: none; } .glas, .samt { padding: 9px 12px; } .stimmen { margin-top: 0; } .stimmen button { min-height: 48px; padding-top: 3px; } .samt-kopf { margin-bottom: 4px; }
+  .wechsler { grid-template-columns: 1fr; } .kacheln { grid-template-columns: repeat(8, minmax(0, 1fr)); } .kachel { min-height: 72px; }
+  .klaviatur-zeile { position: sticky; z-index: 5; bottom: calc(70px + env(safe-area-inset-bottom)); margin: 0 -10px -10px; padding: 6px 10px 10px; border-radius: 0 0 19px 19px; background: #263642; grid-template-columns: minmax(0, 1fr); gap: 7px; } .griffe { flex-direction: row; width: auto; } .start, .geraet .start:focus-visible { width: 96px; height: 50px; border-radius: 27px; } .klaviatur { height: 126px; } .klaviatur span { display: none; } .klaviatur small { bottom: 7px; }
+}
+@media (max-width: 620px) { .klaviatur { --weiss: 8; } .klaviatur .weiss:not([data-weiss='0'], [data-weiss='1'], [data-weiss='2'], [data-weiss='3'], [data-weiss='4'], [data-weiss='5'], [data-weiss='6'], [data-weiss='7']), .klaviatur .schwarz:not([data-weiss='0'], [data-weiss='1'], [data-weiss='2'], [data-weiss='3'], [data-weiss='4'], [data-weiss='5']) { display: none; } }

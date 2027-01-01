@@ -31,6 +31,8 @@ async function pruefe(name, f, { handy = false, zeit = '2027-01-04T08:00:00', ru
   await c.close();
 }
 
+const pegel = async (p) => { let m = 0; for (let i = 0; i < 8; i++) { m = Math.max(m, Number(await p.locator('.display canvas').getAttribute('data-pegel'))); await p.waitForTimeout(35); } return m; }; // lautester Ausschlag in der Wellenanzeige
+const leuchtet = (p) => p.locator('.klaviatur .an').evaluateAll((l) => l.map((x) => x.getAttribute('aria-label')));
 const neu = async (p, label, text) => { await p.getByRole('textbox', { name: label, exact: true }).fill(text); await p.keyboard.press('Enter'); };
 const schritt = async (p) => { // kleines Beispielprojekt
   await p.keyboard.press('n'); await p.getByRole('radio', { name: 'Projekt' }).click();
@@ -96,7 +98,7 @@ const faelle = [
   ['Idee: erfassen, bewerten, in Projekt verwandeln', async (p) => {
     await p.keyboard.press('n'); await p.locator('dialog input').first().fill('Leuchtwürfel'); await p.keyboard.press('Enter'); await zu(p, 'ideen'); await p.getByRole('button', { name: /Leuchtwürfel/ }).click();
     for (const [n, w] of [['Nutzen', 7], ['Spaß', 9], ['Aufwand', 4]]) await p.getByRole('slider', { name: n }).fill(String(w)); wahr(await p.getByText('Wertung 12: Nutzen plus Spaß minus Aufwand.').isVisible(), 'Wertung');
-    await p.getByRole('button', { name: 'In Projekt verwandeln' }).click(); const d = await daten(p); gleich([d.ideen.length, d.projekte.length, d.projekte[0].titel], [0, 1, 'Leuchtwürfel']); wahr(await p.getByRole('textbox', { name: 'Projektname' }).isVisible(), 'Projektseite');
+    await p.getByRole('button', { name: 'In Projekt verwandeln' }).click(); const d = await daten(p); gleich([d.ideen.length, d.projekte.length, d.projekte[0].titel], [0, 1, 'Leuchtwürfel']); await p.getByRole('textbox', { name: 'Projektname' }).waitFor();
   }],
   ['Fokus-Timer: Start, Pause, Neuladen, Ablauf bucht 25 Minuten', async (p) => {
     const id = await schritt(p); await p.getByRole('button', { name: 'Fokus starten' }).click(); const uhr = p.locator('.fokus-uhr'); gleich(await uhr.innerText(), '25:00');
@@ -144,7 +146,49 @@ const faelle = [
   }],
   ['Handy: Leiste, Plus-Knopf, Mehr-Menü, keine Seitwärtsbewegung', async (p) => {
     await p.getByRole('button', { name: 'Neu eintragen' }).tap(); await p.locator('dialog input').first().fill('Unterwegs'); await p.locator('dialog button.haupt').tap(); await p.getByRole('button', { name: 'Mehr', exact: true }).tap(); await p.locator('dialog').getByRole('link', { name: 'Ideen' }).tap(); await p.locator('.idee-kopf', { hasText: 'Unterwegs' }).waitFor(); gleich(await p.locator('dialog[open]').count(), 0, 'Menü zu');
-    await schrittHandy(p); for (const w of [412, 360, 320]) { await p.setViewportSize({ width: w, height: 800 }); for (const r of ['heute', 'werkstatt', 'werkstatt/teile', `projekt/${(await daten(p)).projekte[0].id}`, 'woche', 'leben', 'jahr', 'ideen', 'zeitung', 'einstellungen']) { await zu(p, r); const b = await p.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]); wahr(b[0] <= b[1], `${r} ist bei ${w} zu breit: ${b}`); } }
+    await schrittHandy(p); for (const w of [412, 360, 320]) { await p.setViewportSize({ width: w, height: 800 }); for (const r of ['heute', 'werkstatt', 'werkstatt/teile', `projekt/${(await daten(p)).projekte[0].id}`, 'woche', 'leben', 'jahr', 'ideen', 'zeitung', 'synth', 'einstellungen']) { await zu(p, r); const b = await p.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]); wahr(b[0] <= b[1], `${r} ist bei ${w} zu breit: ${b}`); } }
+  }, { handy: true }],
+  ['Synth: Start klingt, Schritte liegen genau im Takt, Stopp und Seitenwechsel sind still', async (p) => {
+    await zu(p, 'synth'); gleich(await pegel(p), 0, 'vorher still');
+    await p.evaluate(() => { window.starts = []; const f = OscillatorNode.prototype.start; OscillatorNode.prototype.start = function (t) { if (this.type === 'square') window.starts.push(t); return f.call(this, t); }; });
+    await p.getByRole('button', { name: 'Start', exact: true }).click(); await p.waitForTimeout(2600); wahr(await pegel(p) > 0.02, 'hörbar'); gleich(await p.locator('.kachel.jetzt').count(), 1, 'leuchtender Schritt');
+    const abst = await p.evaluate(() => window.starts.filter((t) => t > 0).map((t, i, a) => t - a[i - 1]).slice(1)), s = 60 / 84 / 4; // Muster 1: jeder zweite Schritt klingt
+    wahr(abst.length >= 4 && abst.every((d) => Math.abs(d - 2 * s) < 0.002), `Abstände ${abst.map((x) => x.toFixed(3))} statt ${(2 * s).toFixed(3)}`);
+    await p.getByRole('button', { name: 'Stopp' }).click(); await p.waitForTimeout(250); gleich([await p.locator('.kachel.jetzt').count(), await p.locator('.klaviatur .an').count()], [0, 0], 'Lichter aus');
+    await p.getByRole('button', { name: 'Start', exact: true }).click(); await p.waitForTimeout(200); await zu(p, 'heute'); const n = await p.evaluate(() => window.starts.length); await p.waitForTimeout(700); gleich(await p.evaluate(() => window.starts.length), n, 'nach Seitenwechsel'); await zu(p, 'synth'); await p.getByRole('button', { name: 'Start', exact: true }).waitFor();
+  }],
+  ['Synth: Computertasten spielen, ohne Fenster zu öffnen, Loslassen und Fensterwechsel lassen nichts hängen', async (p) => {
+    await zu(p, 'synth'); await p.keyboard.down('f'); await p.keyboard.down('t'); gleich(await leuchtet(p), ['F3', 'Fis3']); gleich(await p.locator('dialog[open]').count(), 0, 'Fenster'); await p.waitForTimeout(200); wahr(await pegel(p) > 0.02, 'hörbar');
+    await p.keyboard.up('f'); gleich(await leuchtet(p), ['Fis3']); await p.evaluate(() => window.dispatchEvent(new Event('blur'))); gleich(await leuchtet(p), []); await p.keyboard.up('t');
+    await p.keyboard.press('x'); await p.keyboard.down('a'); gleich(await leuchtet(p), ['C4'], 'Oktave höher'); await p.keyboard.up('a');
+    await p.keyboard.press('Space'); await p.getByRole('button', { name: 'Stopp' }).waitFor(); await p.keyboard.press('Space'); await p.getByRole('button', { name: 'Start', exact: true }).waitFor();
+    await p.getByLabel('Name für einen neuen Klang').pressSequentially('fast'); gleich([await p.getByLabel('Name für einen neuen Klang').inputValue(), await leuchtet(p)], ['fast', []], 'Tippen bleibt Tippen');
+    await p.locator('h1').click(); await p.keyboard.press('n'); await p.locator('dialog[open]').waitFor(); await p.keyboard.press('Escape'); await zu(p, 'heute'); await p.keyboard.press('t'); await p.locator('dialog[open]').waitFor();
+  }],
+  ['Synth: Regler ziehen, Pfeiltasten, Doppelklick, Display, Neuladen', async (p) => {
+    await zu(p, 'synth'); const f = p.getByRole('slider', { name: 'Filter', exact: true }), b = await f.boundingBox(), w = async () => Number(await f.getAttribute('aria-valuenow'));
+    gleich(await w(), 50); await p.mouse.move(b.x + b.width / 2, b.y + 60); await p.mouse.down(); await p.mouse.move(b.x + b.width / 2, b.y + 20, { steps: 4 }); await p.mouse.up(); const hoch = await w(); wahr(hoch > 60 && hoch < 80, `gezogen ${hoch}`);
+    gleich(await p.locator('.ablesung b').innerText(), 'Filter'); await f.press('End'); gleich(await f.getAttribute('aria-valuetext'), '16 kHz'); await p.waitForTimeout(350); await p.reload(); gleich(await w(), 100, 'nach Neuladen'); await f.dblclick(); gleich(await w(), 50, 'Doppelklick');
+    const a = p.getByRole('slider', { name: 'Echo-Abstand' }); await a.press('ArrowUp'); gleich(await a.getAttribute('aria-valuetext'), '1/4'); await p.getByRole('button', { name: 'Zurück zum Original' }).click(); gleich(await a.getAttribute('aria-valuetext'), '1/8 punktiert'); gleich(await p.getByRole('slider').count(), 35, 'Regler');
+    await p.getByRole('radio', { name: 'Trompete' }).click(); gleich(await p.getByRole('radio', { name: 'Trompete' }).getAttribute('aria-checked'), 'true'); await p.getByRole('radio', { name: 'Chorus 2' }).click(); gleich(await p.getByRole('radio', { name: 'Chorus 2' }).getAttribute('aria-checked'), 'true');
+  }],
+  ['Synth: Schritte setzen, Akkord und Arpeggio', async (p) => {
+    await zu(p, 'synth'); const k = (n, t) => p.getByRole('button', { name: `Schritt ${n}, Ton ${t}`, exact: true }); await k(2, 'C3').click(); gleich(await k(2, 'C3').getAttribute('aria-pressed'), 'true'); await k(2, 'C3').press('ArrowUp'); gleich(await k(2, 'Cis3').count(), 1);
+    const b = await k(2, 'Cis3').boundingBox(); await p.mouse.move(b.x + 10, b.y + 60); await p.mouse.down(); await p.mouse.move(b.x + 10, b.y + 30, { steps: 3 }); await p.mouse.up(); gleich(await k(2, 'Fis3').getAttribute('aria-pressed'), 'true', 'gezogen'); await k(2, 'Fis3').click(); gleich(await k(2, 'Fis3').getAttribute('aria-pressed'), 'false');
+    await p.waitForTimeout(500); await p.getByRole('button', { name: /^Akkord/ }).click(); await p.keyboard.down('a'); gleich(await leuchtet(p), ['C3', 'E3', 'G3'], 'Dur'); await p.keyboard.up('a');
+    await p.getByRole('button', { name: /^Arpeggio/ }).click(); await p.keyboard.down('a'); const gesehen = new Set(); for (let i = 0; i < 40; i++) { const l = await leuchtet(p); wahr(l.length < 2, `einzeln: ${l}`); l.forEach((x) => gesehen.add(x)); await p.waitForTimeout(20); } gleich([...gesehen].sort(), ['C3', 'E3', 'G3'], 'Arpeggio'); await p.keyboard.up('a'); await p.waitForTimeout(400); gleich(await leuchtet(p), []);
+  }],
+  ['Synth: eigenen Klang speichern, umbenennen, ändern, löschen, zurückholen', async (p) => {
+    await zu(p, 'synth'); await p.getByRole('button', { name: 'Kirmes' }).click(); gleich(await p.locator('.klangname').innerText().then((t) => t.replace(/\s+/g, ' ').trim()), '09 Kirmes'); await p.getByRole('slider', { name: 'Zerre' }).press('End'); await neu(p, 'Name für einen neuen Klang', 'Beispielklang');
+    let d = await daten(p); gleich([d.klaenge.length, d.klaenge[0].name, d.klaenge[0].werte.zerre], [1, 'Beispielklang', 1]); await p.getByRole('textbox', { name: 'Name des Klangs' }).fill('Brummer'); await p.keyboard.press('Enter'); await p.getByRole('slider', { name: 'Zerre' }).press('Home'); await p.getByRole('button', { name: 'Änderungen speichern' }).click();
+    d = await daten(p); gleich([d.klaenge[0].name, d.klaenge[0].werte.zerre], ['Brummer', 0]); await p.reload(); await p.locator('.klangname strong', { hasText: 'Brummer' }).waitFor(); await p.getByRole('button', { name: 'Klang Brummer löschen' }).click(); gleich((await daten(p)).klaenge.length, 0); await p.getByRole('button', { name: 'Rückgängig' }).click(); gleich((await daten(p)).klaenge.length, 1);
+    await p.getByRole('button', { name: 'Nächster Klang' }).click(); await p.locator('.klangname strong', { hasText: 'Rheinufer bei Nacht' }).waitFor();
+  }],
+  ['Synth am Handy: vier Felder, Tasten tippen und wischen, Tasten immer im Bild', async (p) => {
+    await p.getByRole('button', { name: 'Mehr', exact: true }).tap(); await p.locator('dialog').getByRole('link', { name: 'Synth' }).tap(); await p.locator('.geraet').waitFor(); await p.waitForTimeout(150); gleich(await p.locator('.klaviatur button:visible').count(), 13, 'Tasten');
+    for (const [b, r] of [['Glas', 'Helligkeit'], ['Samt', 'Filter'], ['Takt', 'Swing'], ['Mischen', 'Mischung']]) { await p.locator('.blaetter').getByRole('button', { name: b }).tap(); wahr(await p.getByRole('slider', { name: r, exact: true }).isVisible(), b); const k = await p.locator('.klaviatur').boundingBox(), u = await p.locator('nav.unten').boundingBox(); wahr(k.y + k.height <= u.y + 1, `${b}: Tasten verdeckt`); }
+    const t = async (n) => { const b = await p.getByRole('button', { name: n, exact: true }).boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height - 15 }; }, c = await p.context().newCDPSession(p), sende = (type, touchPoints) => c.send('Input.dispatchTouchEvent', { type, touchPoints });
+    const [e, g, h] = [await t('E3'), await t('G3'), await t('A3')]; await sende('touchStart', [{ ...e, id: 1 }]); await sende('touchStart', [{ ...e, id: 1 }, { ...g, id: 2 }]); gleich(await leuchtet(p), ['E3', 'G3'], 'zwei Finger'); await sende('touchMove', [{ ...e, id: 1 }, { ...h, id: 2 }]); gleich(await leuchtet(p), ['E3', 'A3'], 'wischen'); await p.waitForTimeout(150); wahr(await pegel(p) > 0.02, 'hörbar'); await sende('touchEnd', []); gleich(await leuchtet(p), []);
   }, { handy: true }],
   ['Weniger Bewegung: Animationen sind aus', async (p) => { gleich(await p.evaluate(() => getComputedStyle(document.querySelector('.ring-wert')).transitionDuration), '0s'); }, { ruhig: true }],
 ];

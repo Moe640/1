@@ -1,3 +1,4 @@
+import type { Klang } from '../klang/werte';
 // Datenmodell. Regel: "nicht eingetragen" ist immer null/undefined, niemals 0.
 
 export type Iso = string; // JJJJ-MM-TT, lokale Zeit
@@ -148,11 +149,12 @@ export interface Zustand {
   ideen: Idee[];
   gemerkt: Gemerkt[];
   ausgabe: { stand: Iso | null; artikel: Artikel[] } | null; // eingelesene deutsche Ausgabe
+  klaenge: Klang[]; // eigene Klänge aus dem Synthesizer
 }
 
 export const leer = (): Zustand => ({
   version: 1,
   einstellungen: { name: '', wasserZiel: 8, bewegungsZiel: '', privatWerte: false, fokusProjekt: null, letzteSicherung: null },
   aufgaben: [], projekte: [], teile: [], drucke: [], tests: [], zeiten: [],
-  tage: {}, wochen: {}, gewohnheiten: [], hinweise: [], ziele: [], quartale: {}, ideen: [], gemerkt: [], ausgabe: null,
+  tage: {}, wochen: {}, gewohnheiten: [], hinweise: [], ziele: [], quartale: {}, ideen: [], gemerkt: [], ausgabe: null, klaenge: [],
 });

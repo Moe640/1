@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { abstand, alsIso, isoWoche, jahresStand, plusTage, quartal, wochenTage } from '../src/lib/datum';
 import * as r from '../src/lib/rechnen';
+import { arpTon, hz, notenName, REGLER, saubererKlang, schrittDauer, swingVersatz, tempoZu, WERKSKLAENGE } from '../src/klang/werte';
 import { ergaenzeProjekte, leseJson, neueIdee, neuesProjekt, pruefeZustand, saubereArtikel } from '../src/lib/importieren';
 import { leer, type Aufgabe, type Zustand } from '../src/lib/typen';
 
@@ -130,5 +131,28 @@ describe('Import', () => {
   });
   it('lässt keine Skript-Links durch', () => {
     expect(saubereArtikel([{ titel: 'x', url: 'javascript:alert(1)' }])[0].url).toBe('');
+  });
+});
+
+describe('Synthesizer', () => {
+  it('liest mitgelieferte Klänge unverändert und repariert kaputte', () => {
+    for (const k of WERKSKLAENGE) { expect(saubererKlang(JSON.parse(JSON.stringify(k)))).toEqual(k); expect(k.schritte).toHaveLength(16); }
+    expect(new Set(WERKSKLAENGE.map((k) => k.id)).size).toBe(12);
+    const k = saubererKlang({ name: 7, stimme: 99, arp: -3, werte: { filter: 5, echo: 'x', hall: NaN }, schritte: [{ an: 1, ton: 400 }, null] });
+    expect([k.name, k.stimme, k.arp, k.werte.filter, k.schritte.length, k.schritte[0]]).toEqual(['Ohne Namen', 7, 0, 1, 16, { an: false, ton: 12 }]);
+    expect(Object.values(k.werte).every((w) => w >= 0 && w <= 1)).toBe(true);
+  });
+  it('sichert eigene Klänge und lädt alte Sicherungen ohne Klänge', () => {
+    const z = leer(); z.klaenge.push({ ...WERKSKLAENGE[3], id: 'a', name: 'Meiner' });
+    expect(pruefeZustand(JSON.parse(JSON.stringify(z)))).toEqual(z);
+    const alt: Record<string, unknown> = { ...leer() }; delete alt.klaenge;
+    expect(pruefeZustand(alt).klaenge).toEqual([]);
+  });
+  it('ordnet Arpeggio, Noten und Swing richtig', () => {
+    const lauf = (art: number, n = 6) => Array.from({ length: n }, (_, i) => arpTon([64, 60, 67], art, i, 0.99));
+    expect(lauf(1)).toEqual([60, 64, 67, 60, 64, 67]); expect(lauf(2, 4)).toEqual([67, 64, 60, 67]); expect(lauf(3)).toEqual([60, 64, 67, 64, 60, 64]); expect(lauf(4, 1)).toEqual([67]); expect(arpTon([60], 3, 5)).toBe(60);
+    expect([notenName(60), notenName(59), notenName(70)]).toEqual(['C4', 'H3', 'B4']); expect(hz(69)).toBe(440);
+    expect(schrittDauer(120)).toBe(0.125); expect([swingVersatz(0, 1, 120), swingVersatz(1, 1, 120)]).toEqual([0, 0.0625]);
+    expect(REGLER.tempo.zu(tempoZu(132))).toBe(132);
   });
 });
