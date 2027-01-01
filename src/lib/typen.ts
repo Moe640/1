@@ -113,6 +113,7 @@ export interface Idee {
 export interface Artikel {
   id: string; titel: string; quelle: string; url: string; kurz: string; datum: Iso | null;
   rubrik: string; aufhaenger?: string; deutsch?: boolean;
+  original?: string; // Titel vor der automatischen Übersetzung
 }
 export type MixArt = 'reichweite' | 'einordnung' | 'selberbauen';
 export const MIX: Record<MixArt, { name: string; ziel: number }> = {

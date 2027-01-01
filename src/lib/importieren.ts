@@ -100,6 +100,6 @@ export const saubereArtikel = (roh: unknown): Artikel[] =>
     return {
       id: url || norm(String(a.titel ?? '')), titel: txt(a.titel), quelle: txt(a.quelle) || 'Unbekannte Quelle', url, kurz: txt(a.kurz),
       datum: /^\d{4}-\d{2}-\d{2}$/.test(String(a.datum)) ? String(a.datum) : null, rubrik: txt(a.rubrik) || 'Technik',
-      aufhaenger: txt(a.aufhaenger) || undefined, deutsch: a.deutsch === true || undefined,
+      aufhaenger: txt(a.aufhaenger) || undefined, deutsch: a.deutsch === true || undefined, original: txt(a.original) || undefined,
     };
   }).filter((a) => a.titel && a.id);

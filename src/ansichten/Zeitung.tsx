@@ -13,8 +13,10 @@ const MERKER = 'lifeos.zeitung';
 interface Ausgabe { stand: string | null; artikel: Artikel[]; fehler: string[] }
 const saeubern = (x: unknown): Ausgabe => {
   const o = (x ?? {}) as Record<string, unknown>;
-  return { stand: typeof o.stand === 'string' ? o.stand : null, artikel: saubereArtikel(o.artikel), fehler: Array.isArray(o.fehler) ? o.fehler.map(String) : [] };
+  return { stand: typeof o.stand === 'string' ? o.stand : null, artikel: saubereArtikel(o.artikel).filter((a) => a.deutsch), fehler: Array.isArray(o.fehler) ? o.fehler.map(String) : [] };
 };
+// Fremdsprachige Zielseiten öffnen übersetzt. Erst beim Antippen geht die Adresse an Google Übersetzer.
+const aufDeutsch = (a: Artikel) => (a.url && (a.original || !new URL(a.url).hostname.endsWith('.de')) ? `https://translate.google.com/translate?sl=auto&tl=de&u=${encodeURIComponent(a.url)}` : a.url);
 const zwischen = (): Ausgabe => { try { return saeubern(JSON.parse(localStorage.getItem(MERKER) ?? 'null')); } catch { return saeubern(null); } };
 
 export function Zeitung({ heute }: { heute: Iso }) {
@@ -61,7 +63,7 @@ export function Zeitung({ heute }: { heute: Iso }) {
           <div className="reihe"><button className="knopf" onClick={() => void laden()} disabled={laedt}><RefreshCw size={18} />{laedt ? 'Lädt' : 'Aktualisieren'}</button><button className="knopf" onClick={() => setEinlesen(true)}>Deutsche Ausgabe einlesen</button></div>
         </div>
         {offline && <p className="hinweis">{auto.artikel.length ? `Gerade keine Verbindung. Du siehst die letzte Ausgabe${auto.stand ? ` vom ${tagMonat(auto.stand.slice(0, 10))}` : ''}.` : 'Die automatische Ausgabe ist gerade nicht erreichbar. Eine eingelesene deutsche Ausgabe funktioniert trotzdem.'}</p>}
-        {!offline && auto.fehler.length > 0 && <p className="leise-text">Heute nicht erreichbar: {auto.fehler.join(', ')}.</p>}
+        {!offline && auto.fehler.length > 0 && <p className="leise-text">Heute unvollständig: {auto.fehler.join(', ')}.</p>}
         {!alle.length && !laedt && <Karte><Leer>Noch keine Artikel. Lies die deutsche Ausgabe aus deiner täglichen Claude-Nachricht ein oder aktualisiere später.</Leer></Karte>}
         <div className="artikel">{liste.map((a, i) => <ArtikelKarte key={a.id} a={a} gross={i === 0} gemerkt={gemerkt.has(a.id)} merken={() => merken(a)} alsIdee={() => alsIdee(a)} heute={heute} />)}</div>
       </>}
@@ -75,8 +77,9 @@ function ArtikelKarte({ a, gross, gemerkt, merken, alsIdee, heute }: { a: Artike
   return (
     <article className={gross ? 'aufmacher' : ''}>
       <p className="quelle"><b>{a.rubrik}</b><span>{a.quelle}{alter !== null && `, ${alter <= 0 ? 'heute' : alter === 1 ? 'gestern' : `vor ${alter} Tagen`}`}</span></p>
-      <h2>{a.url ? <a href={a.url} target="_blank" rel="noopener noreferrer">{a.titel}<ExternalLink size={15} aria-label="öffnet neue Seite" /></a> : a.titel}</h2>
-      {a.kurz && <p lang={a.deutsch ? 'de' : undefined}>{a.kurz}</p>}
+      <h2>{a.url ? <a href={aufDeutsch(a)} target="_blank" rel="noopener noreferrer">{a.titel}<ExternalLink size={15} aria-label="öffnet neue Seite" /></a> : a.titel}</h2>
+      {a.kurz && <p>{a.kurz}</p>}
+      {a.original && <p className="leise-text">Automatisch übersetzt. <a href={a.url} target="_blank" rel="noopener noreferrer">{a.original === a.titel ? 'Original öffnen' : `Original: ${a.original}`}</a></p>}
       {a.aufhaenger && <p className="aufhaenger"><b>Aufhänger fürs Reel</b>{a.aufhaenger}</p>}
       <div className="reihe"><button className={`knopf klein ${gemerkt ? 'an' : ''}`} aria-pressed={gemerkt} onClick={merken}>{gemerkt ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}{gemerkt ? 'Gemerkt' : 'Merken'}</button><button className="knopf klein" onClick={alsIdee}><Lightbulb size={16} />Als Idee</button></div>
     </article>
@@ -95,7 +98,7 @@ function Merkliste({ alsIdee }: { alsIdee: (a: Artikel) => void }) {
     <Karte titel="Gemerkt">
       {!z.gemerkt.length && <Leer>Noch nichts gemerkt. Tipp in der Ausgabe auf „Merken“.</Leer>}
       <ul className="liste">{z.gemerkt.map((a) => <li key={a.id} className={`zeile umbruch ${a.fertig ? 'fertig' : ''}`}><Haken an={a.fertig} label={`${a.titel} veröffentlicht`} setze={(an) => setze(a.id, (x) => { x.fertig = an; })} />
-        <span className="wachs">{a.url ? <a href={a.url} target="_blank" rel="noopener noreferrer">{a.titel}</a> : a.titel}<small>{a.aufhaenger || a.quelle}</small></span>
+        <span className="wachs">{a.url ? <a href={aufDeutsch(a)} target="_blank" rel="noopener noreferrer">{a.titel}</a> : a.titel}<small>{a.aufhaenger || a.quelle}</small></span>
         <Auswahl label={`Sorte von ${a.titel}`} wert={a.mix ?? ''} setze={(w) => setze(a.id, (x) => { x.mix = (w || null) as MixArt | null; })} werte={[['', 'Noch offen'], ...(Object.keys(MIX) as MixArt[]).map((m): [MixArt, string] => [m, MIX[m].name])]} />
         <button className="knopf klein" onClick={() => alsIdee(a)}>Als Idee</button>
         <Loeschen name="Artikel" weg={(x) => { x.gemerkt = x.gemerkt.filter((y) => y.id !== a.id); }} /></li>)}</ul>

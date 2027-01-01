@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Download, Upload } from 'lucide-react';
+import { ClipboardPaste, Download, Upload } from 'lucide-react';
 import { aendern, ersetzen, lesen, rueckgaengig, useZustand } from '../lib/speicher';
 import { ergaenzeProjekte, leseJson, pruefeZustand } from '../lib/importieren';
 import { leer, type Iso, type Zustand } from '../lib/typen';
@@ -54,7 +54,7 @@ export function EinstellungenSeite({ heute }: { heute: Iso }) {
       <Karte titel="Sicherung">
         <p>Deine Daten liegen nur in diesem Browser. Mit der Sicherungsdatei bringst du sie auch auf ein anderes Gerät.</p>
         <div className="reihe"><button className="knopf haupt" onClick={sichern}><Download size={18} />Sicherung herunterladen</button>
-          <button className="knopf" onClick={() => datei.current?.click()}><Upload size={18} />Datei einlesen</button></div>
+          <button className="knopf" onClick={() => datei.current?.click()}><Upload size={18} />Datei einlesen</button><a className="knopf" href="#/uebernahme"><ClipboardPaste size={18} />Code einfügen</a></div>
         <input ref={datei} type="file" accept=".json,application/json" hidden aria-label="Sicherungsdatei" onChange={(ev) => { const f = ev.target.files?.[0]; if (f) void einlesen(f); ev.target.value = ''; }} />
         {fehler && <p className="warn" role="alert">{fehler}</p>}
         <p className="leise-text">Letzte Sicherung: {e.letzteSicherung ? kurz(e.letzteSicherung) : 'noch keine'}. Gespeichert sind {inhalt(z)}.</p>
